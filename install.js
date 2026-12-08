@@ -84,13 +84,24 @@ function prepareOffline(status, canReload) {
     checkReady();
     if (reg && navigator.onLine && !document.hidden) reg.update().catch(() => {});
   }
-  workers.addEventListener('controllerchange', checkReady);
+  // A cached launch already has an active worker, even if register() is still
+  // waiting for the network to check for a newer copy of the script.
+  if (workers.controller?.state === 'activated') status('ready');
+  workers.addEventListener('controllerchange', () => {
+    if (workers.controller?.state === 'activated') status('ready');
+    checkReady();
+  });
   workers.addEventListener('message', event => {
     if (event.data?.type === 'tetris-release-ready') checkReady();
   });
   window.addEventListener('online', checkNetwork);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNetwork(); });
   window.setInterval(checkNetwork, 5 * 60 * 1000);
+  workers.ready.then(registration => {
+    reg ??= registration;
+    status('ready');
+    checkReady();
+  });
   workers.register(new URL('./sw.js', import.meta.url), { updateViaCache: 'none' }).then(registration => {
     reg = registration;
     if (reg.active) status('ready');
@@ -104,9 +115,8 @@ function prepareOffline(status, canReload) {
     };
     watch();
     reg.addEventListener('updatefound', watch);
-    workers.ready.then(() => status('ready'));
     checkNetwork();
-  }).catch(() => status('failed'));
+  }).catch(() => { if (!workers.controller && !reg?.active) status('failed'); });
   return checkReady;
 }
 

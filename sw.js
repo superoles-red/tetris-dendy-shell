@@ -1,6 +1,6 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = '8cca5dfc7fcfb43c4481';
+const BUILD = '8c2f4d699e0386a3351e';
 const FILES = [
   ["app.js", "sha256-//8pQr+lrKZNeb8DPQsqR9O4jkGD6uh+JIfbDgxHikg="],
   ["assets/icons/apple-touch.png", "sha256-Pweg+W+oArr7uw0vFYxRoy2YImi2vf0MT+c+fGx1eAk="],
@@ -17,7 +17,7 @@ const FILES = [
   ["game-package.js", "sha256-WytnyNftbIeGuvqZHInxl/Lv6hfjqzMpjOGjilIrNWU="],
   ["index.html", "sha256-txxvk1jUP7VbqKQ6QVZd1TiznZfTYWl2lBETQgne+fc="],
   ["install.css", "sha256-PQowCFCiM8ySNQyT+28ZDKSdqzE4H50JEPWIK4I5rYg="],
-  ["install.js", "sha256-wH6Xn+EylJZ02JW4tkqHemYWk4Jiz27/gKTJ19SHR+k="],
+  ["install.js", "sha256-kCkarSa7RJItnKxv6DfeL6pv1OuGspK9pjAFwwJYUc0="],
   ["locale.js", "sha256-F+snrxUzdctvbBbai7qjWszzUU6qaLex44FKWpTkTes="],
   ["manifest.webmanifest", "sha256-5nKMTk9rEvbDWQ9HW7FOAbX+V8rNu/1zMXftY1ooG3Y="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
