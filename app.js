@@ -666,7 +666,6 @@ function localize() {
     '#play': t.setup, '#setup-menu h1': t.setup, '#start': t.start, '#setup-back': t.back,
     '#pause-menu h1': t.pause, '#resume': t.resume, '#restart': t.restart, '#main-menu': t.mainMenu,
     '#pause-settings': t.settings, '#settings-menu h1': t.settings, '#settings-back': t.back, '#after-game': t.playAgain,
-    '#home-support': t.support,
     '#record-edit-title': t.newRecord, '#record-label': t.recordName,
     '#record-submit': t.saveRecord, '#game-over-next': t.showResults,
     '#record-confirm-title': t.saveRecordPrompt, '#record-confirm-yes': t.yes, '#record-confirm-no': t.no,
@@ -676,7 +675,6 @@ function localize() {
     '#records-score': t.recordScore, '#records-lines': t.recordLines
   };
   for (const [selector, value] of Object.entries(text)) document.querySelector(selector).textContent = value;
-  byId('home-support').title = t.supportHint;
   byId('home-settings').title = t.settings;
   const labels = {
     '#machine': t.pageTitle, '#game': t.game, '#overlay': t.gameMenu, '#picture': t.field,

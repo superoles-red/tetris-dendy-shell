@@ -155,7 +155,7 @@ h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-
 #package-offline { color: #a6c5d5; }
 #maintenance {
   width: min(100%, 385px); display: grid;
-  margin-top: clamp(8px, 1.8dvh, 14px);
+  margin-top: clamp(20px, 4dvh, 34px);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: 44px 44px; gap: 6px 8px;
 }
@@ -178,13 +178,6 @@ h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-
   .action { min-height: 40px; }
 }
 
-#home-support {
-  position: absolute; top: 6px; right: 8px;
-  min-height: 38px; padding: 6px 11px; border: 2px solid #456478;
-  background: #000; color: var(--ice); font-size: 11px; opacity: .82; cursor: default;
-}
-#overlay:not([data-menu="home"]) #home-support { display: none; }
-#overlay[data-menu="home"] { padding-top: 52px; }
 #home-settings {
   position: absolute; z-index: 1; top: 5px; right: 5px;
   width: 42px; height: 42px; padding: 0; display: grid; place-items: center;
