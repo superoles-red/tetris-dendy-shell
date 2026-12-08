@@ -1,12 +1,12 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = '5b0057fff5f2b41a70d0';
+const BUILD = '25efc5de67f5ba973b38';
 const FILES = [
   ["app.js", "sha256-//8pQr+lrKZNeb8DPQsqR9O4jkGD6uh+JIfbDgxHikg="],
-  ["assets/icons/apple-touch.png", "sha256-aKyqNcqUXse5dKFKKBTZ5cSnfSjLWEDDJzQLMfUqXx4="],
-  ["assets/icons/icon-192.png", "sha256-X0p87zQBzEpixLy8HymHqwQmA5Fl2bLBpfg1JVumVz4="],
-  ["assets/icons/icon-512.png", "sha256-55K5t4UZkHMgfMvd5W6EuWP68tUgJThk64xX3Z87sU4="],
-  ["assets/icons/maskable.png", "sha256-OEcKGcKZmcc8EKOHDf6rGwWiXcTa/TKil98VfKQ3lsk="],
+  ["assets/icons/apple-touch.png", "sha256-bg4lntYiQDgetMxcYVFjfQ92e6WaxhEasSUinCI74xI="],
+  ["assets/icons/icon-192.png", "sha256-4LK/4fighYGXQ8A3rZhMaPPpRA4FZZlDoQ8k5JiRx8o="],
+  ["assets/icons/icon-512.png", "sha256-w2hyvP64Zm4IOQvjpqHgoDy5rlvYLFdnwI1e5VVKYDc="],
+  ["assets/icons/maskable.png", "sha256-BLfSaobSz4L4/NjzBmHbth+5oA8eTNxEL2pWO6yfqko="],
   ["audio-output.js", "sha256-RrxJzRADmzWO6b/nJyyQZgX3pIE5kClIUBh/ioTw1Ag="],
   ["cartridge-audio.js", "sha256-TsbLnLh13IkLLZhEQEWs+yxi8P15h5kpJ8JZkM2Ps2A="],
   ["cartridge.js", "sha256-wjd2r3zZAM20p6HjeZoca9IGN0VJ4q9ihXETHx9rP4Y="],
@@ -15,11 +15,11 @@ const FILES = [
   ["controls.js", "sha256-Q9OtWeCdkefHkgccZrGw2qn3Pdx1t1urJdU3bcRxF68="],
   ["engine.js", "sha256-X/OmMhni33sH8GR7Q55+2S6BTYHmLrYfUeeb61EbTmU="],
   ["game-package.js", "sha256-WytnyNftbIeGuvqZHInxl/Lv6hfjqzMpjOGjilIrNWU="],
-  ["index.html", "sha256-oUHeCqO6jxA4kqq6a6NG/8+UZ2AxKOc+xk7Wf6VsGjc="],
+  ["index.html", "sha256-IaDqlasG3LnLDtlVBU7//emGlP1tZY73uecs25cKLUU="],
   ["install.css", "sha256-PQowCFCiM8ySNQyT+28ZDKSdqzE4H50JEPWIK4I5rYg="],
   ["install.js", "sha256-kCkarSa7RJItnKxv6DfeL6pv1OuGspK9pjAFwwJYUc0="],
   ["locale.js", "sha256-F+snrxUzdctvbBbai7qjWszzUU6qaLex44FKWpTkTes="],
-  ["manifest.webmanifest", "sha256-jMBpSlrAmu3XHAXNwIpfjCoDp/IeEbiJ1kRU218UjvM="],
+  ["manifest.webmanifest", "sha256-wL/KqtE0YpZPSoBQoAEImp+yebFNIUlN+0He7YoX/aA="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
   ["saved-run.js", "sha256-tst1iw17LOmAuhKQ3lhtKGEC7n4upmP9Ba+vGw0/YxM="],
   ["style.css", "sha256-kNYzO2HgK4GhrvcIPviLzHz8y4fe417KVrZJhbwOEqA="],
