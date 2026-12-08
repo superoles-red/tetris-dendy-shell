@@ -118,6 +118,7 @@
   .score-badge span:first-child { color: #9dc4dc; font-size: clamp(8px, 2.45vw, 10px); }
   .pad {
     --drop-height: clamp(64px, 12dvh, 100px);
+    --drop-lift: clamp(12px, 2.5dvh, 22px);
     --rail-width: clamp(84px, 25%, 160px);
     --pair-width: calc((100% - 2 * var(--control-inset) - var(--deck-gap)) / 2);
     --mark-size: 21px;
@@ -131,7 +132,7 @@
   .pad .moves { left: var(--control-inset); }
   .pad .turns { right: var(--control-inset); }
   .pad > .down {
-    top: calc(var(--deck-top) - var(--deck-gap) - var(--drop-height));
+    top: calc(var(--deck-top) - var(--deck-gap) - var(--drop-height) - var(--drop-lift));
     right: var(--control-inset);
     width: var(--rail-width); height: var(--drop-height);
     transform: none;

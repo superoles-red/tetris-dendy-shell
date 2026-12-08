@@ -1,6 +1,6 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = 'a64eaea40e18a532e845';
+const BUILD = '9ba010db777237aed367';
 const FILES = [
   ["app.js", "sha256-eyvBvMDrgD84Ck/PaSQdKV7RpeoMnqtikJQl5I0mG9E="],
   ["assets/fonts/cart-cyrillic.ttf", "sha256-It6HVXqOc9XJxKf8ztQgb0iMjaqRik/8k4xam58Sh+c="],
@@ -11,8 +11,8 @@ const FILES = [
   ["audio-output.js", "sha256-RrxJzRADmzWO6b/nJyyQZgX3pIE5kClIUBh/ioTw1Ag="],
   ["cartridge-audio.js", "sha256-TsbLnLh13IkLLZhEQEWs+yxi8P15h5kpJ8JZkM2Ps2A="],
   ["cartridge.js", "sha256-wjd2r3zZAM20p6HjeZoca9IGN0VJ4q9ihXETHx9rP4Y="],
-  ["compositor.js", "sha256-UVRQABvF/+4UsGR3XS3ENyrgWIya5heC24tLp+rGDI0="],
-  ["controls.css", "sha256-xJFBW7FMq30IyDril8Ea8wZ+gowJvvxNPK4PprCAexY="],
+  ["compositor.js", "sha256-G6tJDsK+OqHwxbubCf2sXr4gQ+gp1mTnR/9ux22UzH8="],
+  ["controls.css", "sha256-xkpBll23knL3EdD85/PnRwy8GffHWTu5aHwDs/MFR8Q="],
   ["controls.js", "sha256-XYKQEWK4ZOd2MqWd3BXDsGxtXSRDucsRXW+yUD1BeBo="],
   ["engine.js", "sha256-SFIinAxNPGVBiMDYXkgdFlRADe0AtRxpIpQV5ThtwM4="],
   ["game-package.js", "sha256-aNjUIVn78qlp14mp0l1D0gioeSUYe1UE2LD2VgvaFK0="],

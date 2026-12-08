@@ -379,14 +379,14 @@ export class Compositor {
     const keys = shared ? ['next', 'cpuNext'] : ['next'];
     const previews = this.scene === 'dance' ? 0 : keys.length;
     const previewScale = Math.min(1.6, inner / 44, railHeight / 210);
-    const previewHeight = previews * (38 * previewScale + 5);
+    const previewSlot = 34 * previewScale + 5;
     let statsTop = railTop + insets;
     for (let i = 0; i < previews; i++) {
       this.metric(keys[i], center, statsTop, inner, previewScale, 22 * previewScale);
-      statsTop += 38 * previewScale + 5;
+      statsTop += previewSlot;
     }
     const stats = ['score', 'lines', 'level'];
-    let statsHeight = railHeight - insets * 2 - previewHeight;
+    let statsHeight = railTop + railHeight - insets - statsTop;
     if (this.mode === 'vs' && statsHeight > 110) {
       const cpuScale = Math.min(inner / WELL_W, statsHeight * .50 / WELL_H);
       const cpuWidth = WELL_W * cpuScale;
@@ -395,7 +395,7 @@ export class Compositor {
       this.caption(this.words.cpu, center, railBottom - cpuHeight, inner, 9);
       this.modeWell(center - cpuWidth / 2, railBottom - WELL_H * cpuScale, cpuScale, 160, 160, 80, 16);
       statsHeight -= cpuHeight;
-    } else if (this.mode === 'solo' && statsHeight > 310) {
+    } else if (this.mode === 'solo' && statsHeight > 290) {
       stats.push('stats');
     }
     if (statsHeight > 0) this.sideHUD(railLeft + 7, statsTop, inner, statsHeight, stats);
