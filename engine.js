@@ -194,12 +194,14 @@ export class Engine {
   setLanguage(language) {
     if (language !== 'ru' && language !== 'en') throw new Error('Unknown cartridge language');
     if (this.language === language) return;
-    if (this.nes) {
-      remapCartridge(this.nes, this.cartridges[this.language], this.cartridges[language]);
-      this.nes.cartridgeLanguage = language;
+    // Change the language in the running consoles so the title theme
+    // and the fireworks keep their current positions.
+    for (const nes of [this.nes, this.menuConsole]) {
+      if (!nes) continue;
+      remapCartridge(nes, this.cartridges[this.language], this.cartridges[language]);
+      nes.cartridgeLanguage = language;
     }
     this.language = language;
-    if (this.menuConsole) this.resetTitle();
   }
 
   renderPausedFrame(present) {

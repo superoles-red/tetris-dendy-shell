@@ -21,14 +21,15 @@ export function bindControls({ pad, setInput, pause }) {
       return { group: 'drop', button: 'down' };
     }
     const moves = movement.getBoundingClientRect();
-    // The whole strip below the well is active, including the space between
-    // the well and the deck and the space below the buttons.
     const wellBottom = parseFloat(game.style.getPropertyValue('--portrait-well-bottom'));
     const top = Number.isFinite(wellBottom) ? box.top + wellBottom : moves.top - 12;
-    if (y < top) return null;
     if (x < mid) {
+      // Give movement at least the bottom quarter of the safe play area,
+      // regardless of how far down this mode's well extends.
+      if (y < Math.min(top, box.bottom - box.height / 4)) return null;
       return { group: 'move', button: x < moves.left + moves.width / 2 ? 'left' : 'right' };
     }
+    if (y < top) return null;
     const turns = rotation.getBoundingClientRect();
     return { group: 'action', button: x < turns.left + turns.width / 2 ? 'b' : 'a' };
   }

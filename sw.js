@@ -1,6 +1,6 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = 'ad3bccff76cabaf8083a';
+const BUILD = '18e21e4098d7d55bc5c2';
 const FILES = [
   ["app.js", "sha256-SgYSTfIhx0GvEEYMlCHdvLOQ/bD4YEK5qlUXQnWYr7I="],
   ["assets/fonts/cart-cyrillic.ttf", "sha256-It6HVXqOc9XJxKf8ztQgb0iMjaqRik/8k4xam58Sh+c="],
@@ -13,8 +13,8 @@ const FILES = [
   ["cartridge.js", "sha256-wjd2r3zZAM20p6HjeZoca9IGN0VJ4q9ihXETHx9rP4Y="],
   ["compositor.js", "sha256-UVRQABvF/+4UsGR3XS3ENyrgWIya5heC24tLp+rGDI0="],
   ["controls.css", "sha256-xJFBW7FMq30IyDril8Ea8wZ+gowJvvxNPK4PprCAexY="],
-  ["controls.js", "sha256-tIjJ+2PMSJ0GRDzHSr6hxegwh8jXpJuq8ktxfPH7afs="],
-  ["engine.js", "sha256-sje4a46+kdWb2zy3jBFXIR6bc4nIqwL5vkZ9M3umuso="],
+  ["controls.js", "sha256-XYKQEWK4ZOd2MqWd3BXDsGxtXSRDucsRXW+yUD1BeBo="],
+  ["engine.js", "sha256-SFIinAxNPGVBiMDYXkgdFlRADe0AtRxpIpQV5ThtwM4="],
   ["game-package.js", "sha256-aNjUIVn78qlp14mp0l1D0gioeSUYe1UE2LD2VgvaFK0="],
   ["index.html", "sha256-PN8Lh5ZjTbtfJ5R/B7enOOCtD4DrpokOcpaJLKdcBvc="],
   ["install.css", "sha256-DiCI1WaVGT0i5MpGwbGMilupVoIbC13TTs5HOnFNO28="],
@@ -23,7 +23,7 @@ const FILES = [
   ["manifest.webmanifest", "sha256-wL/KqtE0YpZPSoBQoAEImp+yebFNIUlN+0He7YoX/aA="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
   ["saved-run.js", "sha256-tst1iw17LOmAuhKQ3lhtKGEC7n4upmP9Ba+vGw0/YxM="],
-  ["style.css", "sha256-YSHkh2ihwUhUSYmUzNit0j2bXPROUuwrJ1OGc5HGjdw="],
+  ["style.css", "sha256-K4q0kngcR6583B8y+8OSMBeacLCGdPG870RT5kB46Ho="],
   ["title-screen.js", "sha256-ty/eSUpDIbZ2071VuYOk3vEQHcqns6JeMOuG6w/giNQ="],
   ["vendor/jsnes.js", "sha256-uIpOhApFnEU+rBKvQIrwLSzTCYdZfLlWyfLQ5pRXMPs="],
   ["viewport.js", "sha256-WbUSmMQWKacnoOhK9aqRfJ7L9GV99teYxVt1SoHpRow="]
