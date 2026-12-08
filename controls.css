@@ -2,6 +2,7 @@
 #game {
   --control-inset: 4px;
   --pause-size: 52px;
+  --key-height: 48px;
 }
 .score-badge {
   position: absolute; top: var(--control-inset);
@@ -17,7 +18,6 @@
 #game:is([data-scene="play"], [data-scene="dance"], [data-scene="gameover"]) .score-badge { visibility: visible; }
 .pad {
   --pair-width: 50%;
-  --key-height: 48px;
   --turn-inset: 0px;
   --cap-width: 48px;
   --cap-height: 42px;
@@ -98,26 +98,40 @@
 }
 
 @media (orientation: portrait) {
-  #game { --control-inset: 8px; }
-  .pad {
+  #game {
+    --control-inset: 8px;
     --key-height: clamp(56px, 9dvh, 66px);
-    --deck-gap: 8px;
+    --deck-gap: 12px;
+    --deck-rest: clamp(18px, 4dvh, 36px);
+    --deck-top: calc(100% - var(--key-height) - var(--deck-rest));
+  }
+  .score-badge {
+    top: var(--record-top, var(--control-inset));
+    left: var(--record-center, 36%); right: auto;
+    transform: translateX(-50%);
+    width: min(var(--record-width, 65%), 234px);
+    min-width: 0; height: clamp(34px, 5dvh, 43px);
+    grid-auto-flow: column; align-items: center; gap: clamp(7px, 2.7vw, 14px);
+    font-size: clamp(12px, 4vw, 17px);
+    background: #080f1a; border-color: #426886; box-shadow: inset 0 0 0 1px #142a42;
+  }
+  .score-badge span:first-child { color: #9dc4dc; font-size: clamp(8px, 2.45vw, 10px); }
+  .pad {
     --drop-height: clamp(64px, 12dvh, 100px);
     --rail-width: clamp(84px, 25%, 160px);
     --pair-width: calc((100% - 2 * var(--control-inset) - var(--deck-gap)) / 2);
-    --deck-y: var(--deck-top, calc(100% - var(--key-height) - var(--control-inset)));
     --mark-size: 21px;
     --cap-fill: #101c2d;
     --mark-opacity: 1;
     --frame-opacity: 1;
   }
   .pad .moves, .pad .turns {
-    top: var(--deck-y); bottom: auto;
+    top: var(--deck-top); bottom: auto;
   }
   .pad .moves { left: var(--control-inset); }
   .pad .turns { right: var(--control-inset); }
   .pad > .down {
-    top: calc(var(--deck-y) - var(--deck-gap) - var(--drop-height));
+    top: calc(var(--deck-top) - var(--deck-gap) - var(--drop-height));
     right: var(--control-inset);
     width: var(--rail-width); height: var(--drop-height);
     transform: none;

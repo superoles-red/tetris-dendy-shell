@@ -85,25 +85,40 @@ export class Engine {
     }
   }
 
-  playMenuMusic(volume) {
-    this.menuVolume = volume / 100;
-    if (!this.menuVolume) {
-      this.stopMenuMusic();
-      return;
-    }
-    if (!this.cartridges) return;
+  prepareTitle() {
     if (!this.menuConsole) {
-      // The title theme is identical on both cartridges. Keep its APU
-      // separate so it cannot advance the saved game or restart its music.
       this.menuConsole = new globalThis.jsnes.NES({
         sampleRate: SAMPLE_RATE,
         onAudioSample: (left, right) => {
-          if (this.emitAudio) this.audio.write(left * this.menuVolume, right * this.menuVolume);
+          if (this.emitAudio && this.menuVolume) this.audio.write(left * this.menuVolume, right * this.menuVolume);
         }
       });
-      this.menuConsole.loadROM(this.cartridges.en);
+      this.resetTitle();
     }
-    this.audio.wake();
+    return this.menuConsole.ppu.buffer;
+  }
+
+  resetTitle() {
+    this.menuConsole.loadROM(this.cartridges[this.language]);
+    this.menuConsole.ppu.clipToTvSize = false;
+    // The first eight frames finish loading the title's background.
+    const volume = this.menuVolume;
+    this.menuVolume = 0;
+    for (let frame = 0; frame < 8; frame++) this.menuConsole.frame();
+    this.menuVolume = volume;
+  }
+
+  playMenuMusic(volume, drawTitle) {
+    const wasAudible = this.menuVolume > 0;
+    this.menuVolume = volume / 100;
+    this.drawTitle = drawTitle;
+    if (!this.menuVolume && !drawTitle) {
+      this.stopMenuMusic();
+      return;
+    }
+    this.prepareTitle();
+    if (this.menuVolume) this.audio.wake();
+    else if (wasAudible) this.audio.pause();
     if (this.playingMenu) return;
     this.playingMenu = true;
     this.start();
@@ -154,7 +169,8 @@ export class Engine {
         if (this.playingMenu) {
           this.menuConsole.frame();
           // The cartridge switches to its demo after the title theme ends.
-          if (this.menuConsole.cpu.mem[0x29] === 0xfb) this.menuConsole.reloadROM();
+          if (this.menuConsole.cpu.mem[0x29] === 0xfb) this.resetTitle();
+          if (this.present) this.drawTitle?.(this.menuConsole.ppu.buffer);
           continue;
         }
         this.mix.flushTrack();
@@ -183,6 +199,7 @@ export class Engine {
       this.nes.cartridgeLanguage = language;
     }
     this.language = language;
+    if (this.menuConsole) this.resetTitle();
   }
 
   renderPausedFrame(present) {

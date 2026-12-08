@@ -9,6 +9,7 @@ import { translations, preferredLanguage } from './locale.js';
 import { bindPhoneInsets } from './viewport.js';
 import { openSavedRun, saveOnExit } from './saved-run.js';
 import { loadPackage, mountPackage, PackageFormatError, readPackage, savePackage } from './game-package.js';
+import { bindTitleCanvas, titleBorder } from './title-screen.js';
 import { addRecord, bestForMode, editingRecord, limitRecordName, loadRecords, readPlayerLevel,
   readPlayerResult, readRankedResult, recordName, seedRanking } from './rankings.js';
 
@@ -24,6 +25,9 @@ const resultBar = byId('result-bar');
 const recordInput = byId('record-input');
 const recordsTable = byId('records-table');
 const packageFile = byId('package-file');
+const titleCanvas = byId('title-animation');
+const paintTitle = bindTitleCanvas(titleCanvas);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const packageText = {
   en: {
     add: 'Add game ZIP', replace: 'Replace game ZIP',
@@ -149,22 +153,25 @@ function renderPackageMenu() {
   byId('replace-package').textContent = text.replace;
   byId('check-update').textContent = text.update;
   byId('check-update').disabled = packageBusy || updateStatus === 'checking' || updateStatus === 'reloading';
-  byId('update-status').hidden = !updateStatus;
-  byId('update-status').textContent = text[updateStatus] || '';
+  const maintenanceStatus = packageStatus || updateStatus;
+  byId('update-status').textContent = text[maintenanceStatus] || '';
+  byId('update-status').hidden = !maintenanceStatus;
   byId('play').hidden = byId('records').hidden = !loaded;
   byId('play').disabled = byId('continue-run').disabled = packageBusy;
   byId('start').disabled = !loaded;
   byId('package-offline').hidden = !home || !loaded || offlineStatus === 'ready';
   byId('package-offline').textContent = text[offlineStatus] || '';
-  byId('package-status').hidden = !packageStatus || !(home || frontSettings);
+  byId('package-status').hidden = !packageStatus || !home;
   byId('package-status').textContent = text[packageStatus] || '';
 }
 
 function syncMenuMusic() {
-  if (menuMusicUnlocked && !document.hidden && isFrontMenu()) {
-    engine.playMenuMusic(settings.musicVolume);
-  }
+  if (!loaded || document.hidden || !isFrontMenu()) return;
+  const animate = view === 'home' && !reducedMotion.matches;
+  if (!animate) titleCanvas.hidden = true;
+  engine.playMenuMusic(menuMusicUnlocked ? settings.musicVolume : 0, animate ? paintTitle : null);
 }
+reducedMotion.addEventListener('change', syncMenuMusic);
 function unlockMenuMusic() {
   if (isFrontMenu()) {
     menuMusicUnlocked = true;
@@ -652,7 +659,6 @@ function localize() {
   const art = byId('art');
   const title = 'assets/title' + (lang === 'ru' ? '-ru' : '');
   if (packageImages) {
-    art.querySelector('source').srcset = packageImages[title + '-motion.png'];
     art.querySelector('img').src = packageImages[title + '.png'];
   }
   art.querySelector('img').alt = t.titleArt;
@@ -945,13 +951,15 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function activatePackage(parts) {
-  const { images, previews, well } = await mountPackage(parts);
+  const { images, previews } = await mountPackage(parts);
   packageImages = images;
   const arrow = packageImages['assets/arrow.png'];
   for (const image of document.querySelectorAll('.package-arrow, .direction img')) image.src = arrow;
-  renderer.frame.src = well;
+  renderer.frame.src = images['assets/well.png'];
   engine.audio.previewFiles = previews;
   engine.load({ en: parts['game.nes'], ru: parts['game-ru.nes'] }, settings.language);
+  const trim = titleBorder(engine.prepareTitle());
+  document.documentElement.style.setProperty('--title-trim', `url("${trim}")`);
   runStore = await openSavedRun();
   if (runStore) await observeSave(runStore.read()).catch(() => {});
   loaded = true;

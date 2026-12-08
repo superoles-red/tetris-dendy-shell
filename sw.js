@@ -1,8 +1,8 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = '8bac3e04ef00b855f9a7';
+const BUILD = 'ad3bccff76cabaf8083a';
 const FILES = [
-  ["app.js", "sha256-+mvaRFPO3P0rwPqrMmGNV0aItCcqW2zdeprVfpAt8jE="],
+  ["app.js", "sha256-SgYSTfIhx0GvEEYMlCHdvLOQ/bD4YEK5qlUXQnWYr7I="],
   ["assets/fonts/cart-cyrillic.ttf", "sha256-It6HVXqOc9XJxKf8ztQgb0iMjaqRik/8k4xam58Sh+c="],
   ["assets/icons/apple-touch.png", "sha256-bg4lntYiQDgetMxcYVFjfQ92e6WaxhEasSUinCI74xI="],
   ["assets/icons/icon-192.png", "sha256-4LK/4fighYGXQ8A3rZhMaPPpRA4FZZlDoQ8k5JiRx8o="],
@@ -11,19 +11,20 @@ const FILES = [
   ["audio-output.js", "sha256-RrxJzRADmzWO6b/nJyyQZgX3pIE5kClIUBh/ioTw1Ag="],
   ["cartridge-audio.js", "sha256-TsbLnLh13IkLLZhEQEWs+yxi8P15h5kpJ8JZkM2Ps2A="],
   ["cartridge.js", "sha256-wjd2r3zZAM20p6HjeZoca9IGN0VJ4q9ihXETHx9rP4Y="],
-  ["compositor.js", "sha256-j/jCQvxoGYEL7JgGgBdQaz2nRAxvUbjEPjbUm52ahWs="],
-  ["controls.css", "sha256-y50O657XXLrXA+sp+8rGksf3HYRtdLwquhH06492PIE="],
-  ["controls.js", "sha256-Q9OtWeCdkefHkgccZrGw2qn3Pdx1t1urJdU3bcRxF68="],
-  ["engine.js", "sha256-X/OmMhni33sH8GR7Q55+2S6BTYHmLrYfUeeb61EbTmU="],
-  ["game-package.js", "sha256-PX+2QUgxxVkYoRYCWEYxypghcj3q+w6formehhkKDhs="],
-  ["index.html", "sha256-twh7WIpbS12Eb3DglVdWOHQV/EEbB4EukKgIyJY7Swo="],
-  ["install.css", "sha256-Yeq3B7UTioKLuveeWxfdADLGHoI2gAHJy5GNyH15ydA="],
+  ["compositor.js", "sha256-UVRQABvF/+4UsGR3XS3ENyrgWIya5heC24tLp+rGDI0="],
+  ["controls.css", "sha256-xJFBW7FMq30IyDril8Ea8wZ+gowJvvxNPK4PprCAexY="],
+  ["controls.js", "sha256-tIjJ+2PMSJ0GRDzHSr6hxegwh8jXpJuq8ktxfPH7afs="],
+  ["engine.js", "sha256-sje4a46+kdWb2zy3jBFXIR6bc4nIqwL5vkZ9M3umuso="],
+  ["game-package.js", "sha256-aNjUIVn78qlp14mp0l1D0gioeSUYe1UE2LD2VgvaFK0="],
+  ["index.html", "sha256-PN8Lh5ZjTbtfJ5R/B7enOOCtD4DrpokOcpaJLKdcBvc="],
+  ["install.css", "sha256-DiCI1WaVGT0i5MpGwbGMilupVoIbC13TTs5HOnFNO28="],
   ["install.js", "sha256-Qahpe9nE25pyk3WckRPt/kCwEv7CKlBDsmbyIuRFBTQ="],
   ["locale.js", "sha256-wfV8AD1nwozPDwbC8QQuQ8unqLpI77kfUsBaHo7Gugs="],
   ["manifest.webmanifest", "sha256-wL/KqtE0YpZPSoBQoAEImp+yebFNIUlN+0He7YoX/aA="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
   ["saved-run.js", "sha256-tst1iw17LOmAuhKQ3lhtKGEC7n4upmP9Ba+vGw0/YxM="],
-  ["style.css", "sha256-TXu+SIil2UzE8572ZbMO33XXZOpVkBnQ7UxSsGEB0X8="],
+  ["style.css", "sha256-YSHkh2ihwUhUSYmUzNit0j2bXPROUuwrJ1OGc5HGjdw="],
+  ["title-screen.js", "sha256-ty/eSUpDIbZ2071VuYOk3vEQHcqns6JeMOuG6w/giNQ="],
   ["vendor/jsnes.js", "sha256-uIpOhApFnEU+rBKvQIrwLSzTCYdZfLlWyfLQ5pRXMPs="],
   ["viewport.js", "sha256-WbUSmMQWKacnoOhK9aqRfJ7L9GV99teYxVt1SoHpRow="]
 ];

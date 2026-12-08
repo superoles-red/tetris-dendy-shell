@@ -111,7 +111,9 @@ export class Compositor {
       this.badgeLeft = this.recordBadge.offsetLeft;
     } else {
       this.railWidth = this.drop.offsetWidth;
-      this.dropHeight = this.drop.offsetHeight;
+      this.dropTop = this.drop.offsetTop;
+      this.deckTop = this.moves.offsetTop;
+      this.badgeHeight = this.recordBadge.offsetHeight;
     }
     this.paint();
   }
@@ -333,38 +335,42 @@ export class Compositor {
     w = round(w);
     h = round(h);
     if (w < 3 || h < 3) return;
-    this.ctx.fillStyle = '#98602a';
+    this.ctx.fillStyle = '#354e66';
     this.ctx.fillRect(x, y, w, h);
     this.ctx.fillStyle = '#000';
     this.ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
   }
 
-  portrait(w, h) {
+  portrait(w) {
     const pad = 8;
-    const gap = 8;
+    const gap = 10;
     const shared = this.mode === 'with';
     const wellWidth = shared ? SHARED_WELL_W : WELL_W;
     const railWidth = this.railWidth;
     const fieldWidth = w - railWidth - 2 * pad - gap;
-    const fieldTop = this.pauseBottom + gap;
-    const fieldHeight = h - this.keyHeight - fieldTop - pad - gap;
+    const fieldTop = pad + this.badgeHeight + gap;
+    const fieldHeight = this.deckTop - fieldTop - 14;
     const k = Math.min(fieldWidth / wellWidth, fieldHeight / WELL_H);
     if (!(k > 0)) return;
     const height = WELL_H * k;
-    const top = fieldTop + round((fieldHeight - height) * .42);
-    const deckTop = round(top + height) + gap;
-    if (deckTop !== this.deckTop) {
-      this.deckTop = deckTop;
-      this.game.style.setProperty('--deck-top', deckTop + 'px');
-    }
-
+    const top = fieldTop + round((fieldHeight - height) * .54);
     const x = pad + (fieldWidth - wellWidth * k) / 2;
+    const badge = [round(x + wellWidth * k / 2), round(top - this.badgeHeight - gap), round(wellWidth * k)];
+    const bottom = round(top + height);
+    const signature = [...badge, bottom].join('/');
+    if (signature !== this.portraitLayout) {
+      this.portraitLayout = signature;
+      this.recordBadge.style.setProperty('--record-center', badge[0] + 'px');
+      this.recordBadge.style.setProperty('--record-top', badge[1] + 'px');
+      this.recordBadge.style.setProperty('--record-width', badge[2] + 'px');
+      this.game.style.setProperty('--portrait-well-bottom', bottom + 'px');
+    }
     if (this.mode === 'solo') this.well(x, top, k);
     else this.computerWell(x, top, k);
 
     const railLeft = pad + fieldWidth + gap;
-    const railTop = fieldTop;
-    const railHeight = deckTop - gap - this.dropHeight - gap - railTop;
+    const railTop = Math.max(top, this.pauseBottom + gap);
+    const railHeight = this.dropTop - gap - railTop;
     if (railHeight <= 0) return;
     this.hudPanel(railLeft, railTop, railWidth, railHeight);
     const center = railLeft + railWidth / 2;
@@ -513,7 +519,7 @@ export class Compositor {
       return;
     }
 
-    if (!this.landscape) this.portrait(w, h);
+    if (!this.landscape) this.portrait(w);
     else if (this.mode === 'solo') this.landscapeGame(w, h);
     else this.landscapeComputerGame(w, h);
   }

@@ -147,46 +147,17 @@ export function savePackage(parts) {
   return usePackageStore('readwrite', store => store.put(parts, 'active'));
 }
 
-async function goldTrim(url) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(image, 0, 0);
-  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const palette = new Map([
-    [0x0000b4, [105, 50, 10]],
-    [0x3cabff, [197, 124, 22]],
-    [0xbef2ff, [250, 201, 97]]
-  ]);
-  for (let i = 0; i < frame.data.length; i += 4) {
-    const color = (frame.data[i] << 16) | (frame.data[i + 1] << 8) | frame.data[i + 2];
-    const gold = palette.get(color);
-    if (gold) frame.data.set(gold, i);
-  }
-  ctx.putImageData(frame, 0, 0);
-  return canvas.toDataURL('image/png');
-}
-
 export async function mountPackage(parts) {
   // Store bytes rather than Blobs, which some WebKit storage sessions cannot
   // write to IndexedDB. Blob URLs are created only in the current document.
   const blob = name => parts[name] instanceof Blob ? parts[name] : new Blob([parts[name]], { type: assets.get(name).type });
   const images = Object.fromEntries([...assets]
-    .filter(([, spec]) => spec.type === 'image/png')
+    .filter(([name, spec]) => spec.type === 'image/png' && !name.endsWith('-motion.png'))
     .map(([name]) => [name, URL.createObjectURL(blob(name))]));
   const root = document.documentElement;
   for (const name of ['arrow', 'block', 'frame']) {
     root.style.setProperty('--cart-' + name, `url("${images['assets/' + name + '.png']}")`);
   }
-  const [trim, well] = await Promise.all(['frame', 'well'].map(name => {
-    const url = images[`assets/${name}.png`];
-    return goldTrim(url).catch(() => url);
-  }));
-  root.style.setProperty('--cart-trim', `url("${trim}")`);
   root.dataset.packageMounted = '';
   const font = new FontFace('Cart', await blob('assets/tengen.ttf').arrayBuffer());
   await Promise.all([
@@ -194,5 +165,5 @@ export async function mountPackage(parts) {
     document.fonts.load('16px "Cart Cyrillic"', 'РЕКОРД').catch(() => {})
   ]);
   const previews = Object.fromEntries([1, 2, 3, 4].map(track => [track, blob(`assets/music/${track}.flac`)]));
-  return { images, previews, well };
+  return { images, previews };
 }

@@ -17,7 +17,7 @@ worker = root / "sw.js"
 files = {
     "index.html", "manifest.webmanifest", "app.js", "engine.js", "game-package.js",
     "audio-output.js", "cartridge.js", "cartridge-audio.js", "compositor.js",
-    "controls.js", "install.js", "locale.js", "rankings.js", "saved-run.js", "viewport.js",
+    "controls.js", "install.js", "locale.js", "rankings.js", "saved-run.js", "viewport.js", "title-screen.js",
     "style.css", "controls.css", "install.css", "vendor/jsnes.js", "assets/fonts/cart-cyrillic.ttf",
     "assets/icons/apple-touch.png", "assets/icons/icon-192.png",
     "assets/icons/icon-512.png", "assets/icons/maskable.png",

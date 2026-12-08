@@ -16,20 +16,21 @@ export function bindControls({ pad, setInput, pause }) {
   const portrait = matchMedia('(orientation: portrait)');
   const coarseLandscape = matchMedia('(orientation: landscape) and (pointer: coarse)');
 
-  function readDeck(x, y, drop) {
+  function readDeck(x, y, drop, box, mid) {
     if (y >= drop.top && y < drop.bottom && x >= drop.left && x < drop.right) {
       return { group: 'drop', button: 'down' };
     }
     const moves = movement.getBoundingClientRect();
-    if (y < moves.top - 4 || y >= moves.bottom + 6) return null;
-    if (x >= moves.left - 6 && x < moves.right + 2) {
+    // The whole strip below the well is active, including the space between
+    // the well and the deck and the space below the buttons.
+    const wellBottom = parseFloat(game.style.getPropertyValue('--portrait-well-bottom'));
+    const top = Number.isFinite(wellBottom) ? box.top + wellBottom : moves.top - 12;
+    if (y < top) return null;
+    if (x < mid) {
       return { group: 'move', button: x < moves.left + moves.width / 2 ? 'left' : 'right' };
     }
     const turns = rotation.getBoundingClientRect();
-    if (x >= turns.left - 2 && x < turns.right + 6) {
-      return { group: 'action', button: x < turns.left + turns.width / 2 ? 'b' : 'a' };
-    }
-    return null;
+    return { group: 'action', button: x < turns.left + turns.width / 2 ? 'b' : 'a' };
   }
 
   function readPoint(x, y) {
@@ -37,7 +38,7 @@ export function bindControls({ pad, setInput, pause }) {
     if (y < box.top || y >= box.bottom || x < box.left || x >= box.right) return null;
     const mid = box.left + box.width * 0.5;
     const drop = down.getBoundingClientRect();
-    if (portrait.matches) return readDeck(x, y, drop);
+    if (portrait.matches) return readDeck(x, y, drop, box, mid);
     const reach = Math.max(20, box.width * 0.12);
     if (y >= drop.top && y < drop.bottom) {
       // The arrow marks a horizontal strip, all the way from the

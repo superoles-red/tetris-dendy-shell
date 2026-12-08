@@ -45,10 +45,10 @@
       <div id="menu-stage">
       <div id="panel" class="panel cover">
         <button id="home-settings" type="button" aria-label="Settings" title="Settings"></button>
-        <picture id="art" hidden>
-          <source media="(prefers-reduced-motion: no-preference)">
+        <div id="art" hidden>
           <img alt="" width="192" height="176" draggable="false">
-        </picture>
+          <canvas id="title-animation" aria-hidden="true" width="192" height="176" hidden></canvas>
+        </div>
         <h1 id="package-title" hidden>Tetris</h1>
         <div class="menu" id="home-menu">
           <button class="action primary" id="load-package" type="button" hidden>ADD GAME ZIP</button>

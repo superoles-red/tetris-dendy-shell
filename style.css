@@ -93,13 +93,18 @@ img, canvas, .panel, .turn { image-rendering: pixelated; }
 #overlay.in-game { background: rgba(0,0,0,.79); }
 #menu-stage { width: 100%; display: grid; justify-items: center; gap: 8px; }
 .panel {
-  background: #000; border: 16px solid #a76a11; border-image: var(--cart-trim, none) 16 / 16px / 0 repeat;
+  background: #000; border: 16px solid #356486; border-image: var(--cart-frame, none) 16 / 16px / 0 repeat;
   display: grid; place-items: center; gap: clamp(12px, 2.5dvh, 24px);
   padding: clamp(12px, 3vw, 30px); max-width: 100%;
 }
-.panel.cover { position: relative; width: min(100%, 464px); }
-#art { display: block; width: min(100%, 42dvh); max-width: 384px; height: auto; object-fit: contain; }
+.panel.cover {
+  position: relative; width: min(100%, 464px);
+  border-width: clamp(16px, min(6.7vw, 7dvh), 30px);
+  border-image: var(--title-trim, none) 32 / 1 / 0 round;
+}
+#art { position: relative; width: min(100%, 42dvh, 384px); }
 #art img { display: block; width: 100%; height: auto; }
+#title-animation { position: absolute; inset: 0; width: 100%; height: 100%; }
 .menu { display: grid; justify-items: stretch; gap: 7px; width: min(100%, 286px); min-width: 0; }
 .action {
   background: #000; border: 2px solid transparent; min-height: 45px; min-width: 0;
@@ -149,15 +154,21 @@ h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-
 }
 #package-offline { color: #a6c5d5; }
 #maintenance {
-  max-width: min(100%, 385px); display: flex; flex-wrap: wrap;
-  justify-content: center; gap: 0 12px;
+  width: min(100%, 385px); display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 44px 44px; gap: 6px 8px;
 }
 #maintenance > button {
-  min-height: 44px; padding: 4px 8px; background: transparent; border: 0;
-  color: #a6c5d5; font: 500 13px system-ui, sans-serif;
+  min-width: 0; padding: 4px 8px; border: 1px solid #345773; border-radius: 4px;
+  background: #101a28; color: var(--ice); font: 600 12px/1.25 system-ui, sans-serif;
+  box-shadow: inset 0 0 0 1px #142235;
 }
-#maintenance > button:hover, #maintenance > button:focus-visible { color: #fff; }
-#update-status { flex-basis: 100%; }
+#maintenance > button:is(:hover, :focus-visible, :active) { color: #fff; border-color: #69aacf; }
+#maintenance:has(#replace-package[hidden]) > #check-update { grid-column: 1 / -1; justify-self: center; }
+#update-status {
+  grid-column: 1 / -1; grid-row: 2; justify-self: center;
+  margin: 0; padding-top: 2px; overflow: auto;
+}
 @media (max-height: 480px) {
   .panel { padding: 8px 16px; gap: 5px; }
   h1 { margin-bottom: 3px; font-size: 16px; }
