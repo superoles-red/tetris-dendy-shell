@@ -99,7 +99,7 @@ img, canvas, .panel, .turn { image-rendering: pixelated; }
 .action:hover, .action:focus-visible { color: #fff; }
 .action.primary { color: var(--gold); border-color: #b15400; }
 .action.primary::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 12px; background: var(--cart-arrow, none) center/100% no-repeat; }
-:root:not([style*="--cart-arrow"]) .action.primary::before { display: none; }
+:root:not([data-package-mounted]) .action.primary::before { display: none; }
 .action.primary:hover, .action.primary:active { border-color: var(--gold); }
 h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-align: center; }
 .panel.dialog { width: min(100%, 385px); }

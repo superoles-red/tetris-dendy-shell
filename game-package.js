@@ -60,7 +60,7 @@ async function validateContents(name, data, spec) {
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
     const hex = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
     requireFormat(hex === ROMS[name]);
-    return data.slice();
+    return;
   }
   const header = new DataView(data.buffer, data.byteOffset, data.byteLength);
   if (spec.type === 'image/png') {
@@ -71,7 +71,6 @@ async function validateContents(name, data, spec) {
   } else {
     requireFormat(data.length >= 42 && header.getUint32(0) === 0x664c6143);
   }
-  return new Blob([data], { type: spec.type });
 }
 
 export async function readPackage(file) {
@@ -114,7 +113,8 @@ export async function readPackage(file) {
     const data = await decompress(bytes.subarray(dataStart, dataStart + packedSize), method, size)
       .catch(() => { throw new PackageFormatError('Unable to decompress the game ZIP.'); });
     requireFormat(crc32(data) === checksum);
-    parts[name] = await validateContents(name, data, spec);
+    await validateContents(name, data, spec);
+    parts[name] = data.slice();
   }
   requireFormat(position === end);
   return parts;
@@ -148,15 +148,19 @@ export function savePackage(parts) {
 }
 
 export async function mountPackage(parts) {
-  const urls = Object.fromEntries(
-    [...assets].filter(([, spec]) => spec.type === 'image/png')
-      .map(([name]) => [name, URL.createObjectURL(parts[name])])
-  );
-  const style = document.documentElement.style;
+  // Store bytes rather than Blobs, which some WebKit storage sessions cannot
+  // write to IndexedDB. Blob URLs are created only in the current document.
+  const blob = name => parts[name] instanceof Blob ? parts[name] : new Blob([parts[name]], { type: assets.get(name).type });
+  const images = Object.fromEntries([...assets]
+    .filter(([, spec]) => spec.type === 'image/png')
+    .map(([name]) => [name, URL.createObjectURL(blob(name))]));
+  const root = document.documentElement;
   for (const name of ['arrow', 'block', 'frame']) {
-    style.setProperty('--cart-' + name, `url("${urls['assets/' + name + '.png']}")`);
+    root.style.setProperty('--cart-' + name, `url("${images['assets/' + name + '.png']}")`);
   }
-  const font = new FontFace('Cart', await parts['assets/tengen.ttf'].arrayBuffer());
+  root.dataset.packageMounted = '';
+  const font = new FontFace('Cart', await blob('assets/tengen.ttf').arrayBuffer());
   await font.load().then(loaded => document.fonts.add(loaded), () => {});
-  return urls;
+  const previews = Object.fromEntries([1, 2, 3, 4].map(track => [track, blob(`assets/music/${track}.flac`)]));
+  return { images, previews };
 }

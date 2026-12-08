@@ -30,7 +30,7 @@ const packageText = {
     hint: 'Select your game ZIP from Files. You only need to do this once.',
     importing: 'Checking and saving your game ZIP…',
     invalid: 'This ZIP is incomplete or incompatible. Select a Tetris Dendy game package.',
-    storage: 'Could not save the game on this device. Check available storage and try again.',
+    storage: 'Could not open or save the game on this device. Check available storage and try again.',
     saving: 'Preparing offline play…', ready: 'Ready to play offline',
     failed: 'Offline startup is unavailable. Reopen the game online and try again.'
   },
@@ -39,7 +39,7 @@ const packageText = {
     hint: 'Выбери ZIP с игрой в «Файлах». Это нужно сделать один раз.',
     importing: 'Проверяем и сохраняем ZIP…',
     invalid: 'ZIP неполный или несовместимый. Выбери пакет игры Tetris Dendy.',
-    storage: 'Не удалось сохранить игру на устройстве. Проверь свободное место и попробуй снова.',
+    storage: 'Не удалось открыть или сохранить игру. Проверь свободное место и попробуй снова.',
     saving: 'Готовим запуск без интернета…', ready: 'Готово к игре офлайн',
     failed: 'Не удалось подготовить запуск офлайн. Открой игру с интернетом и попробуй снова.'
   }
@@ -869,11 +869,12 @@ document.addEventListener('visibilitychange', () => {
 try {
   const parts = await loadPackage();
   if (parts) {
-    packageImages = await mountPackage(parts);
+    const { images, previews } = await mountPackage(parts);
+    packageImages = images;
     const arrow = packageImages['assets/arrow.png'];
     for (const image of document.querySelectorAll('.package-arrow, .direction img')) image.src = arrow;
     renderer.frame.src = packageImages['assets/well.png'];
-    engine.audio.previewFiles = Object.fromEntries(TRACKS.map(track => [track, parts[`assets/music/${track}.flac`]]));
+    engine.audio.previewFiles = previews;
     engine.load({ en: parts['game.nes'], ru: parts['game-ru.nes'] }, settings.language);
     runStore = await openSavedRun();
     if (runStore) await observeSave(runStore.read()).catch(() => {});
