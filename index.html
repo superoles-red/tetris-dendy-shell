@@ -19,6 +19,10 @@
   <main id="machine" aria-label="Tengen Tetris">
     <section id="game" aria-label="Game" hidden>
       <div id="screen"><canvas id="picture" aria-label="Tetris playfield and statistics"></canvas></div>
+      <div id="game-best" class="score-badge">
+        <span id="game-best-label">HIGH SCORE</span>
+        <span id="game-best-value">000000</span>
+      </div>
       <button class="action primary" id="game-over-next" hidden>RECORDS</button>
       <div id="result-bar" hidden>
         <button id="after-game" class="action primary" hidden>PLAY AGAIN</button>
@@ -38,6 +42,7 @@
     </section>
     <section id="overlay" aria-label="Game menu" data-menu="home">
       <button id="home-support" disabled>SUPPORT</button>
+      <div id="menu-stage">
       <div id="panel" class="panel cover">
         <button id="home-settings" type="button" aria-label="Settings" title="Settings"></button>
         <picture id="art" hidden>
@@ -51,7 +56,6 @@
           <button class="action primary" id="continue-run" hidden>CONTINUE</button>
           <button class="action primary" id="play" hidden disabled>NEW GAME</button>
           <button class="action" id="records" hidden>RECORDS</button>
-          <p id="package-offline" role="status" hidden></p>
         </div>
         <div class="menu" id="records-menu" hidden>
           <h1>RECORDS</h1>
@@ -90,7 +94,7 @@
         </div>
         <div class="menu" id="confirm-menu" hidden>
           <h1 id="confirm-title"></h1>
-          <div class="saved-preview">
+          <div class="saved-preview" id="confirm-preview">
             <img id="saved-thumbnail" alt="" hidden>
             <div class="saved-details">
               <span id="saved-mode"></span>
@@ -98,6 +102,7 @@
             </div>
           </div>
           <p id="confirm-note" hidden></p>
+          <p id="confirm-status" role="status" hidden></p>
           <div class="confirm-actions">
             <button class="action primary" id="confirm-yes">YES</button>
             <button class="action" id="confirm-no">NO</button>
@@ -120,12 +125,18 @@
           <h1>SETTINGS</h1>
           <div class="choices" id="settings-choices"></div>
           <div id="settings-install"></div>
-          <button class="action" id="replace-package" type="button" hidden>REPLACE GAME ZIP</button>
           <button class="action primary" id="settings-back">BACK</button>
         </div>
-        <input id="package-file" type="file" accept=".zip,application/zip" hidden>
-        <p id="package-status" role="status" hidden></p>
         <p id="notice" role="status" hidden></p>
+      </div>
+      <div id="maintenance" hidden>
+        <button id="check-update" type="button">CHECK FOR UPDATE</button>
+        <button id="replace-package" type="button" hidden>REPLACE GAME ZIP</button>
+        <p id="update-status" role="status" hidden></p>
+      </div>
+      <p id="package-offline" role="status" hidden></p>
+      <p id="package-status" role="status" hidden></p>
+      <input id="package-file" type="file" accept=".zip,application/zip" hidden>
       </div>
     </section>
   </main>

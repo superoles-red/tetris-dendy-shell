@@ -57,29 +57,77 @@ function remember(value) {
 
 function prepareOffline(status, canReload) {
   const workers = navigator.serviceWorker;
-  if (!window.isSecureContext || !workers) return () => {};
+  if (!window.isSecureContext || !workers) {
+    return { checkReady() {}, requestUpdate: async () => 'updateFailed' };
+  }
   let reg;
   let reloading = false;
   let checking = false;
+  let manualCheck = false;
+
+  function releaseState() {
+    const worker = workers.controller;
+    if (!worker) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const finish = result => {
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(result);
+      };
+      const timer = setTimeout(() => finish(null), 1500);
+      channel.port1.onmessage = event => finish(event.data);
+      try { worker.postMessage({ type: 'tetris-check-release' }, [channel.port2]); }
+      catch { finish(null); }
+    });
+  }
+
+  function applyUpdate(manual) {
+    if (reloading || document.hidden || !canReload(manual)) return false;
+    reloading = true;
+    location.reload();
+    return true;
+  }
 
   async function checkReady() {
-    if (reloading || checking || document.hidden || !canReload() || !workers.controller) return;
+    if (reloading || checking || manualCheck || document.hidden || !canReload()) return;
     checking = true;
     try {
-      const fresh = await new Promise(resolve => {
-        const channel = new MessageChannel();
-        const finish = value => { channel.port1.close(); resolve(value); };
-        const timer = setTimeout(() => finish(true), 2000);
-        channel.port1.onmessage = event => { clearTimeout(timer); finish(event.data?.fresh !== false); };
-        workers.controller.postMessage({ type: 'tetris-check-release' }, [channel.port2]);
-      });
-      if (!fresh && !reloading && !document.hidden && canReload()) {
-        reloading = true;
-        location.reload();
-      }
-    } catch { /* Another worker may have taken control during the check. */ }
-    finally { checking = false; }
+      if ((await releaseState())?.fresh === false && !manualCheck) applyUpdate(false);
+    } finally { checking = false; }
   }
+
+  async function requestUpdate() {
+    if (!navigator.onLine) return 'offline';
+    manualCheck = true;
+    try {
+      const url = new URL('./release.json', import.meta.url);
+      url.searchParams.set('check', Date.now());
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      if (!response.ok) return 'updateFailed';
+      const { build } = await response.json();
+      if (!/^[a-f0-9]{20}$/.test(build)) return 'updateFailed';
+      if ((await releaseState())?.documentBuild === build) return 'latest';
+
+      const registration = reg ?? await workers.getRegistration();
+      if (!registration) return 'updateFailed';
+      registration.update().catch(() => {});
+      const deadline = performance.now() + 6500;
+      do {
+        registration.waiting?.postMessage({ type: 'tetris-activate-release' });
+        const release = await releaseState();
+        if (release?.documentBuild === build) return 'latest';
+        if (release?.activeBuild === build) return applyUpdate(true) ? 'reloading' : 'pending';
+        await new Promise(resolve => setTimeout(resolve, 250));
+      } while (performance.now() < deadline);
+      return 'pending';
+    } catch {
+      return navigator.onLine ? 'updateFailed' : 'offline';
+    } finally {
+      manualCheck = false;
+    }
+  }
+
   function checkNetwork() {
     checkReady();
     if (reg && navigator.onLine && !document.hidden) reg.update().catch(() => {});
@@ -115,9 +163,9 @@ function prepareOffline(status, canReload) {
     };
     watch();
     reg.addEventListener('updatefound', watch);
-    checkNetwork();
+    checkReady();
   }).catch(() => { if (!workers.controller && !reg?.active) status('failed'); });
-  return checkReady;
+  return { checkReady, requestUpdate };
 }
 
 export function bindInstall({ onContinue, onOfflineStatus, canReload = () => true, language } = {}) {
@@ -156,7 +204,7 @@ export function bindInstall({ onContinue, onOfflineStatus, canReload = () => tru
   let busy = false;
   let offlineState = 'saving';
   const eligible = window.isSecureContext && 'serviceWorker' in navigator;
-  const checkReady = prepareOffline(state => {
+  const { checkReady, requestUpdate } = prepareOffline(state => {
     offlineState = state;
     onOfflineStatus?.(state);
     render();
@@ -248,5 +296,5 @@ export function bindInstall({ onContinue, onOfflineStatus, canReload = () => tru
   }
   render();
   if (!skipped && !rememberedInstall && !standalone()) show();
-  return { isOpen: () => dialog.hasAttribute('open'), checkReady, setLanguage };
+  return { isOpen: () => dialog.hasAttribute('open'), checkReady, requestUpdate, setLanguage };
 }

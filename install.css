@@ -6,7 +6,7 @@
   max-height: min(92dvh, calc(100dvh - var(--ui-safe-top) - var(--device-safe-bottom) - 16px));
   overflow-y: auto; touch-action: pan-y;
   padding: 12px clamp(12px, 4vw, 24px) 16px; text-align: center;
-  border: 12px solid var(--sky); border-image: var(--cart-frame, none) 16 / 12px / 0 repeat;
+  border: 12px solid #a76a11; border-image: var(--cart-trim, none) 16 / 12px / 0 repeat;
   color: #fff; background: #000; z-index: 12;
 }
 #install-dialog[open] { display: grid; align-content: start; gap: 8px; width: 100%; }

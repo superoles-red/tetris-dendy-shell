@@ -31,8 +31,12 @@ const packageText = {
     importing: 'Checking and saving your game ZIP…',
     invalid: 'This ZIP is incomplete or incompatible. Select a Tetris Dendy game package.',
     storage: 'Could not open or save the game on this device. Check available storage and try again.',
-    saving: 'Preparing offline play…', ready: 'Ready to play offline',
-    failed: 'Offline startup is unavailable. Reopen the game online and try again.'
+    saving: 'Preparing offline play…',
+    failed: 'Offline startup is unavailable. Reopen the game online and try again.',
+    update: 'Check for update', checking: 'Checking for an update…',
+    latest: 'You have the latest version.', reloading: 'Applying the update…',
+    offline: 'Connect to the internet to check for updates.',
+    pending: 'Reopen the game to finish updating.', updateFailed: 'Could not check for updates. Try again.'
   },
   ru: {
     add: 'Загрузить пакет игры', replace: 'Заменить пакет игры',
@@ -40,8 +44,12 @@ const packageText = {
     importing: 'Проверяем и сохраняем ZIP…',
     invalid: 'ZIP неполный или несовместимый. Выбери пакет игры Tetris Dendy.',
     storage: 'Не удалось открыть или сохранить игру. Проверь свободное место и попробуй снова.',
-    saving: 'Готовим запуск без интернета…', ready: 'Готово к игре офлайн',
-    failed: 'Не удалось подготовить запуск офлайн. Открой игру с интернетом и попробуй снова.'
+    saving: 'Готовим запуск без интернета…',
+    failed: 'Не удалось подготовить запуск офлайн. Открой игру с интернетом и попробуй снова.',
+    update: 'Проверить обновление', checking: 'Проверяем обновление…',
+    latest: 'У вас последняя версия игры.', reloading: 'Устанавливаем обновление…',
+    offline: 'Для проверки обновлений нужен интернет.',
+    pending: 'Открой игру заново, чтобы применить обновление.', updateFailed: 'Не удалось проверить обновление. Попробуй ещё раз.'
   }
 };
 const renderer = new Compositor(byId('picture'), resultBar);
@@ -82,6 +90,7 @@ let observedEnd = false;
 let loaded = false;
 let packageBusy = true;
 let packageStatus = '';
+let updateStatus = '';
 let offlineStatus = window.isSecureContext && 'serviceWorker' in navigator ? 'saving' : 'failed';
 let packageImages = null;
 let records = loadRecords();
@@ -104,7 +113,8 @@ const engine = new Engine({ onFrame, onError: fail });
 const controls = bindControls({ pad: document.querySelector('.pad'), setInput, pause });
 const installation = bindInstall({
   language: settings.language,
-  canReload: () => view === 'home' && !packageBusy && savePending === 0,
+  canReload: manual => !packageBusy && savePending === 0 &&
+    (view === 'home' || (manual && view === 'settings' && !isPauseSettings())),
   onOfflineStatus: state => {
     offlineStatus = state;
     renderPackageMenu();
@@ -133,14 +143,19 @@ function renderPackageMenu() {
   byId('load-package').hidden = loaded;
   byId('load-package').disabled = packageBusy;
   byId('load-package').textContent = text.add;
+  byId('maintenance').hidden = !frontSettings;
   byId('replace-package').hidden = !frontSettings || !loaded;
   byId('replace-package').disabled = packageBusy;
   byId('replace-package').textContent = text.replace;
+  byId('check-update').textContent = text.update;
+  byId('check-update').disabled = packageBusy || updateStatus === 'checking' || updateStatus === 'reloading';
+  byId('update-status').hidden = !updateStatus;
+  byId('update-status').textContent = text[updateStatus] || '';
   byId('play').hidden = byId('records').hidden = !loaded;
   byId('play').disabled = byId('continue-run').disabled = packageBusy;
   byId('start').disabled = !loaded;
-  byId('package-offline').hidden = !loaded;
-  byId('package-offline').textContent = text[offlineStatus];
+  byId('package-offline').hidden = !home || !loaded || offlineStatus === 'ready';
+  byId('package-offline').textContent = text[offlineStatus] || '';
   byId('package-status').hidden = !packageStatus || !(home || frontSettings);
   byId('package-status').textContent = text[packageStatus] || '';
 }
@@ -157,12 +172,16 @@ function unlockMenuMusic() {
   }
 }
 function isFrontMenu() {
-  return view === 'home' || view === 'setup' || view === 'confirm' || view === 'records' ||
+  return view === 'home' || view === 'setup' || (view === 'confirm' && !isPauseConfirmation()) || view === 'records' ||
     (view === 'settings' && !isPauseSettings());
 }
 
 function isPauseSettings() {
   return view === 'settings' && settingsReturn === 'pause';
+}
+
+function isPauseConfirmation() {
+  return view === 'confirm' && (confirmIntent === 'restart' || confirmIntent === 'exit');
 }
 
 function applyMix() {
@@ -207,7 +226,7 @@ function menu(name) {
   if (isPauseSettings()) engine.stopPreview();
   view = name;
   overlay.dataset.menu = name;
-  const inGame = name === 'pause' || isPauseSettings();
+  const inGame = name === 'pause' || isPauseSettings() || isPauseConfirmation();
   overlay.hidden = false;
   overlay.classList.toggle('in-game', inGame);
   game.hidden = !inGame;
@@ -217,6 +236,7 @@ function menu(name) {
   for (const id of menus) byId(id + '-menu').hidden = id !== name;
   notice.hidden = true;
   packageStatus = '';
+  if (view !== 'settings' && updateStatus !== 'checking') updateStatus = '';
   renderPackageMenu();
   if (name === 'records') renderRecords();
   const first = {
@@ -259,7 +279,7 @@ function enterRun(scene = 'play') {
   lastResult = null;
   game.dataset.scene = scene;
   delete game.dataset.playerOut;
-  renderer.bestScore = bestForMode(records, activeMode);
+  renderBestScore();
   applyMix();
   engine.setMuted(false);
   resume();
@@ -273,6 +293,7 @@ function restart() {
   seedRanking(engine.nes, records, readGameMode(engine.nes));
   if (!activeRun) activeRun = { id: runId(), fresh: true };
   enterRun();
+  saveCurrentRun();
 }
 function home() {
   releaseAll();
@@ -284,13 +305,18 @@ function home() {
 
 function renderSavedMenu() {
   const t = translations[settings.language];
+  const pauseAction = confirmIntent === 'restart' || confirmIntent === 'exit';
   byId('play').textContent = t.setup;
   byId('play').classList.toggle('primary', !savedInfo);
   byId('continue-run').hidden = !loaded || !savedInfo;
   byId('continue-run').textContent = t.continueRun;
-  byId('confirm-title').textContent = confirmIntent === 'replace' ? t.replacePrompt : t.resumePrompt;
-  byId('confirm-note').textContent = t.replaceNote;
-  byId('confirm-note').hidden = confirmIntent !== 'replace';
+  const action = confirmIntent === 'restart' ? [t.restartPrompt, t.restartNote] :
+    confirmIntent === 'exit' ? [t.exitPrompt, t.exitNote] :
+    confirmIntent === 'replace' ? [t.replacePrompt, t.replaceNote] : [t.resumePrompt, ''];
+  byId('confirm-title').textContent = action[0];
+  byId('confirm-note').textContent = action[1];
+  byId('confirm-note').hidden = !action[1];
+  byId('confirm-preview').hidden = pauseAction;
   byId('confirm-no').textContent = t.no;
   byId('confirm-yes').textContent = t.yes;
   byId('saved-level').textContent = savedInfo ? t.level + ' ' + savedInfo.level : '';
@@ -301,6 +327,11 @@ function renderSavedMenu() {
   else thumbnail.removeAttribute('src');
 }
 
+function renderBestScore() {
+  byId('game-best-label').textContent = translations[settings.language].best;
+  byId('game-best-value').textContent = String(bestForMode(records, activeMode)).padStart(6, '0');
+}
+
 function observeSave(operation) {
   const revision = ++saveRevision;
   savePending++;
@@ -309,6 +340,7 @@ function observeSave(operation) {
       savedInfo = info;
       renderSavedMenu();
     }
+    return info;
   }).finally(() => {
     savePending--;
     if (view === 'home') installation.checkReady();
@@ -332,8 +364,9 @@ function saveCurrentRun(exiting = false) {
   const operation = runStore.save(info, checkpoint, initial);
   run.fresh = false;
   nextSaveAt = performance.now() + SAVE_INTERVAL;
-  observeSave(operation).catch(() => {
+  return observeSave(operation).then(saved => saved?.id === run.id && saved?.owner === owner, () => {
     if (initial && activeRun === run) run.fresh = true;
+    return false;
   });
 }
 
@@ -350,8 +383,36 @@ function finishCurrentRun() {
 
 function confirmRun(intent) {
   confirmIntent = intent;
+  byId('confirm-status').hidden = true;
   renderSavedMenu();
   menu('confirm');
+}
+
+function cancelConfirmation() {
+  if (byId('confirm-no').disabled) return;
+  if (!isPauseConfirmation()) {
+    menu('home');
+    return;
+  }
+  const trigger = confirmIntent === 'exit' ? 'main-menu' : 'restart';
+  menu('pause');
+  byId(trigger).focus({ preventScroll: true });
+}
+
+async function exitCurrentRun() {
+  const yes = byId('confirm-yes'), no = byId('confirm-no');
+  yes.disabled = no.disabled = true;
+  try {
+    if (!activeRun || await saveCurrentRun()) {
+      home();
+    } else {
+      const status = byId('confirm-status');
+      status.textContent = translations[settings.language].saveFailed;
+      status.hidden = false;
+    }
+  } finally {
+    yes.disabled = no.disabled = false;
+  }
 }
 
 async function continueSavedRun() {
@@ -468,6 +529,8 @@ function showMessage(message) {
   game.hidden = true;
   byId('art').hidden = true;
   byId('package-title').hidden = true;
+  byId('maintenance').hidden = true;
+  byId('package-offline').hidden = true;
   byId('package-status').hidden = true;
   byId('panel').className = 'panel dialog';
   for (const id of menus) byId(id + '-menu').hidden = true;
@@ -622,6 +685,7 @@ function localize() {
   }
   installation.setLanguage(lang);
   renderer.words = t;
+  renderBestScore();
   renderSavedMenu();
   renderPackageMenu();
 }
@@ -677,11 +741,11 @@ function addLanguageSwitch(container) {
     button.onclick = () => {
       if (code === settings.language) return;
       engine.setLanguage(code);
+      settings.language = code;
+      localize();
       if (isPauseSettings()) {
         engine.renderPausedFrame((buffer, nes) => renderer.draw(buffer, activeScene, nes));
       }
-      settings.language = code;
-      localize();
       settingsChanged(false);
     };
     row.append(button);
@@ -710,6 +774,12 @@ addLanguageSwitch('settings');
 localize();
 
 byId('load-package').onclick = byId('replace-package').onclick = () => packageFile.click();
+byId('check-update').onclick = async () => {
+  updateStatus = 'checking';
+  renderPackageMenu();
+  updateStatus = await installation.requestUpdate();
+  renderPackageMenu();
+};
 packageFile.addEventListener('change', async () => {
   const [file] = packageFile.files;
   packageFile.value = '';
@@ -720,13 +790,18 @@ packageFile.addEventListener('change', async () => {
   try {
     const parts = await readPackage(file);
     await savePackage(parts);
-    location.reload();
+    if (loaded) {
+      location.reload();
+      return;
+    }
+    await activatePackage(parts);
+    packageStatus = '';
   } catch (error) {
     packageStatus = error instanceof PackageFormatError ? 'invalid' : 'storage';
-    packageBusy = false;
-    renderPackageMenu();
-    installation.checkReady();
   }
+  packageBusy = false;
+  localize();
+  installation.checkReady();
 });
 
 byId('records').onclick = () => {
@@ -737,22 +812,24 @@ byId('records-back').onclick = () => menu('home');
 window.addEventListener('storage', event => {
   if (event.key === 'tengen-local-records' || event.key === null) {
     records = loadRecords();
-    renderer.bestScore = bestForMode(records, activeMode);
+    renderBestScore();
     if (view === 'records') renderRecords();
   }
 });
 byId('play').onclick = () => savedInfo ? confirmRun('replace') : menu('setup');
 byId('continue-run').onclick = () => confirmRun('continue');
-byId('confirm-no').onclick = () => menu('home');
+byId('confirm-no').onclick = cancelConfirmation;
 byId('confirm-yes').onclick = () => {
+  if (confirmIntent === 'restart') return restart();
+  if (confirmIntent === 'exit') return exitCurrentRun();
   if (confirmIntent === 'replace') menu('setup');
   else continueSavedRun();
 };
 byId('setup-back').onclick = home;
 byId('start').onclick = begin;
 byId('resume').onclick = resume;
-byId('restart').onclick = restart;
-byId('main-menu').onclick = home;
+byId('restart').onclick = () => confirmRun('restart');
+byId('main-menu').onclick = () => confirmRun('exit');
 function openSettings(from) {
   settingsReturn = from;
   menu('settings');
@@ -826,6 +903,7 @@ window.addEventListener('keydown', event => {
     if (!event.repeat) {
       if (view === 'settings') closeSettings();
       else if (view === 'pause') resume();
+      else if (view === 'confirm') cancelConfirmation();
       else home();
     }
   } else if (view === 'home' && code === 'Enter' && !event.target.closest('button')) {
@@ -846,7 +924,7 @@ function suspend(save = true) {
 }
 window.addEventListener('blur', suspend);
 function hidePage() {
-  if (!pageLeaving && (view === 'game' || view === 'pause' || isPauseSettings())) saveCurrentRun(true);
+  if (!pageLeaving && (view === 'game' || view === 'pause' || isPauseSettings() || isPauseConfirmation())) saveCurrentRun(true);
   pageLeaving = true;
   engine.stopMenuMusic();
   suspend(false);
@@ -866,21 +944,23 @@ document.addEventListener('visibilitychange', () => {
   else showPage();
 });
 
+async function activatePackage(parts) {
+  const { images, previews, well } = await mountPackage(parts);
+  packageImages = images;
+  const arrow = packageImages['assets/arrow.png'];
+  for (const image of document.querySelectorAll('.package-arrow, .direction img')) image.src = arrow;
+  renderer.frame.src = well;
+  engine.audio.previewFiles = previews;
+  engine.load({ en: parts['game.nes'], ru: parts['game-ru.nes'] }, settings.language);
+  runStore = await openSavedRun();
+  if (runStore) await observeSave(runStore.read()).catch(() => {});
+  loaded = true;
+  syncMenuMusic();
+}
+
 try {
   const parts = await loadPackage();
-  if (parts) {
-    const { images, previews } = await mountPackage(parts);
-    packageImages = images;
-    const arrow = packageImages['assets/arrow.png'];
-    for (const image of document.querySelectorAll('.package-arrow, .direction img')) image.src = arrow;
-    renderer.frame.src = packageImages['assets/well.png'];
-    engine.audio.previewFiles = previews;
-    engine.load({ en: parts['game.nes'], ru: parts['game-ru.nes'] }, settings.language);
-    runStore = await openSavedRun();
-    if (runStore) await observeSave(runStore.read()).catch(() => {});
-    loaded = true;
-    syncMenuMusic();
-  }
+  if (parts) await activatePackage(parts);
 } catch {
   packageStatus = 'storage';
 } finally {

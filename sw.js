@@ -1,8 +1,9 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = '25efc5de67f5ba973b38';
+const BUILD = '8bac3e04ef00b855f9a7';
 const FILES = [
-  ["app.js", "sha256-//8pQr+lrKZNeb8DPQsqR9O4jkGD6uh+JIfbDgxHikg="],
+  ["app.js", "sha256-+mvaRFPO3P0rwPqrMmGNV0aItCcqW2zdeprVfpAt8jE="],
+  ["assets/fonts/cart-cyrillic.ttf", "sha256-It6HVXqOc9XJxKf8ztQgb0iMjaqRik/8k4xam58Sh+c="],
   ["assets/icons/apple-touch.png", "sha256-bg4lntYiQDgetMxcYVFjfQ92e6WaxhEasSUinCI74xI="],
   ["assets/icons/icon-192.png", "sha256-4LK/4fighYGXQ8A3rZhMaPPpRA4FZZlDoQ8k5JiRx8o="],
   ["assets/icons/icon-512.png", "sha256-w2hyvP64Zm4IOQvjpqHgoDy5rlvYLFdnwI1e5VVKYDc="],
@@ -10,19 +11,19 @@ const FILES = [
   ["audio-output.js", "sha256-RrxJzRADmzWO6b/nJyyQZgX3pIE5kClIUBh/ioTw1Ag="],
   ["cartridge-audio.js", "sha256-TsbLnLh13IkLLZhEQEWs+yxi8P15h5kpJ8JZkM2Ps2A="],
   ["cartridge.js", "sha256-wjd2r3zZAM20p6HjeZoca9IGN0VJ4q9ihXETHx9rP4Y="],
-  ["compositor.js", "sha256-CGbdmBNamSTcPZ3VeLbygvgKYl7tYXlmRMKTc9pt/Wk="],
-  ["controls.css", "sha256-20r0U/Vx3UGAnQTfbT/pMc3M/CHu/0LGEBNvxIEkTN8="],
+  ["compositor.js", "sha256-j/jCQvxoGYEL7JgGgBdQaz2nRAxvUbjEPjbUm52ahWs="],
+  ["controls.css", "sha256-y50O657XXLrXA+sp+8rGksf3HYRtdLwquhH06492PIE="],
   ["controls.js", "sha256-Q9OtWeCdkefHkgccZrGw2qn3Pdx1t1urJdU3bcRxF68="],
   ["engine.js", "sha256-X/OmMhni33sH8GR7Q55+2S6BTYHmLrYfUeeb61EbTmU="],
-  ["game-package.js", "sha256-WytnyNftbIeGuvqZHInxl/Lv6hfjqzMpjOGjilIrNWU="],
-  ["index.html", "sha256-IaDqlasG3LnLDtlVBU7//emGlP1tZY73uecs25cKLUU="],
-  ["install.css", "sha256-PQowCFCiM8ySNQyT+28ZDKSdqzE4H50JEPWIK4I5rYg="],
-  ["install.js", "sha256-kCkarSa7RJItnKxv6DfeL6pv1OuGspK9pjAFwwJYUc0="],
-  ["locale.js", "sha256-F+snrxUzdctvbBbai7qjWszzUU6qaLex44FKWpTkTes="],
+  ["game-package.js", "sha256-PX+2QUgxxVkYoRYCWEYxypghcj3q+w6formehhkKDhs="],
+  ["index.html", "sha256-twh7WIpbS12Eb3DglVdWOHQV/EEbB4EukKgIyJY7Swo="],
+  ["install.css", "sha256-Yeq3B7UTioKLuveeWxfdADLGHoI2gAHJy5GNyH15ydA="],
+  ["install.js", "sha256-Qahpe9nE25pyk3WckRPt/kCwEv7CKlBDsmbyIuRFBTQ="],
+  ["locale.js", "sha256-wfV8AD1nwozPDwbC8QQuQ8unqLpI77kfUsBaHo7Gugs="],
   ["manifest.webmanifest", "sha256-wL/KqtE0YpZPSoBQoAEImp+yebFNIUlN+0He7YoX/aA="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
   ["saved-run.js", "sha256-tst1iw17LOmAuhKQ3lhtKGEC7n4upmP9Ba+vGw0/YxM="],
-  ["style.css", "sha256-kNYzO2HgK4GhrvcIPviLzHz8y4fe417KVrZJhbwOEqA="],
+  ["style.css", "sha256-TXu+SIil2UzE8572ZbMO33XXZOpVkBnQ7UxSsGEB0X8="],
   ["vendor/jsnes.js", "sha256-uIpOhApFnEU+rBKvQIrwLSzTCYdZfLlWyfLQ5pRXMPs="],
   ["viewport.js", "sha256-WbUSmMQWKacnoOhK9aqRfJ7L9GV99teYxVt1SoHpRow="]
 ];
@@ -45,6 +46,7 @@ function gameWindow(client) {
   return client.url.startsWith(scope.href);
 }
 const entry = new URL('index.html', scope).href;
+const releasePath = new URL('release.json', scope).pathname;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -94,11 +96,15 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'tetris-activate-release') {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
   if (event.data?.type !== 'tetris-check-release' || !event.source?.id) return;
   event.waitUntil((async () => {
     const meta = await caches.open(metadataName);
-    const documentRelease = await read(meta, 'pin/' + event.source.id);
-    event.ports[0]?.postMessage({ fresh: !documentRelease || documentRelease === BUILD });
+    const documentBuild = await read(meta, 'pin/' + event.source.id) || BUILD;
+    event.ports[0]?.postMessage({ fresh: documentBuild === BUILD, documentBuild, activeBuild: BUILD });
   })());
 });
 
@@ -106,6 +112,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+  if (url.pathname === releasePath) return;
   const home = request.mode === 'navigate' && (url.pathname === scope.pathname || url.origin + url.pathname === entry);
   event.respondWith((async () => {
     const meta = await caches.open(metadataName);

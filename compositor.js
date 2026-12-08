@@ -2,23 +2,16 @@ import { readGameMode } from './cartridge.js';
 
 // Crops use the uncropped 256 × 240 cartridge frame.
 const LABELS = {
-  next: [17, 16, 31, 8],
-  score: [108, 16, 40, 8],
-  lines: [108, 32, 40, 8],
-  level: [108, 48, 40, 8],
-  high: [160, 16, 80, 8],
   stats: [176, 48, 40, 8],
   ranking: [64, 80, 136, 8]
 };
 const RU_LABELS = {
   ...LABELS,
-  score: [112, 16, 32, 8],
-  high: [168, 16, 48, 8],
   stats: [152, 48, 80, 8],
   ranking: [104, 80, 48, 8]
 };
 const NUMBERS = {
-  score: [7, 12, 2], lines: [9, 12, 4], level: [11, 12, 6], withLevel: [2, 5, 12], high: [19, 29, 4]
+  score: [7, 12, 2], lines: [9, 12, 4], level: [11, 12, 6], withLevel: [2, 5, 12]
 };
 const GAME = new Set(['play', 'pause', 'gameover', 'dance']);
 const BLACK = 0xff000000;
@@ -28,7 +21,6 @@ const SOLO_DANCERS = 6;
 const WELL_W = 88;
 const SHARED_WELL_W = 104;
 const WELL_H = 184;
-const PAUSE_CORNER = 64;
 const round = Math.round;
 
 function numberBox(ppu, key) {
@@ -88,6 +80,7 @@ export class Compositor {
     this.moves = this.game.querySelector('.pad .moves');
     this.drop = this.game.querySelector('.pad [data-button="down"]');
     this.pause = this.game.querySelector('#pause-key');
+    this.recordBadge = this.game.querySelector('#game-best');
     this.ctx = canvas.getContext('2d');
     this.source = document.createElement('canvas');
     this.source.width = SRC_WIDTH;
@@ -111,11 +104,14 @@ export class Compositor {
     if (this.canvas.height !== h) this.canvas.height = h;
     this.ctx.imageSmoothingEnabled = false;
     this.landscape = window.matchMedia('(orientation: landscape)').matches;
-    if (!this.landscape) {
-      this.keyHeight = this.moves.offsetHeight;
+    this.pauseBottom = this.pause.offsetTop + this.pause.offsetHeight;
+    this.keyHeight = this.moves.offsetHeight;
+    if (this.landscape) {
+      this.dropTop = this.drop.offsetTop - this.drop.offsetHeight / 2;
+      this.badgeLeft = this.recordBadge.offsetLeft;
+    } else {
       this.railWidth = this.drop.offsetWidth;
       this.dropHeight = this.drop.offsetHeight;
-      this.pauseBottom = this.pause.offsetTop + this.pause.offsetHeight;
     }
     this.paint();
   }
@@ -206,29 +202,14 @@ export class Compositor {
   }
 
   metric(key, cx, y, width, scale, previewHeight = Infinity) {
-    if (key === 'level' && this.mode === 'with') {
-      this.caption(this.words.level, cx, y, width, 8 * scale);
-      this.fit(numberBox(this.nes.ppu, 'withLevel'), cx, y + 12 * scale, scale * 1.4, width);
-      return;
-    }
-    if (key === 'best' || key === 'cpuNext') {
-      const tag = this.words[key];
-      this.caption(tag, cx, y, width, 8 * scale);
-      const top = y + 12 * scale;
-      if (key === 'best') this.caption(String(this.bestScore), cx, top, width, 11 * scale, '#f4ce79');
-      else if (this.cpuPreview) {
-        this.fit(this.cpuPreview, cx, top, Math.min(scale * 1.35, previewHeight / this.cpuPreview[3]), width);
-      }
-      return;
-    }
-    const label = this.labels[key];
-    const small = Math.min(scale, width / label[2]);
-    this.fit(label, cx, y, small);
-    const top = y + 8 * small + 4 * scale;
-    if (key === 'next') {
-      if (this.preview) this.fit(this.preview, cx, top, Math.min(scale * 1.4, previewHeight / this.preview[3]), width);
+    this.caption(this.words.hud[key], cx, y, width, 8 * scale);
+    const top = y + 12 * scale;
+    if (key === 'next' || key === 'cpuNext') {
+      const piece = key === 'next' ? this.preview : this.cpuPreview;
+      if (piece) this.fit(piece, cx, top, Math.min(scale * 1.35, previewHeight / piece[3]), width);
     } else {
-      this.fit(numberBox(this.nes.ppu, key), cx, top, scale * 1.4, width);
+      const counter = key === 'level' && this.mode === 'with' ? 'withLevel' : key;
+      this.fit(numberBox(this.nes.ppu, counter), cx, top, scale * 1.4, width);
     }
   }
 
@@ -304,6 +285,7 @@ export class Compositor {
 
   sideHUD(x, top, width, height, keys, framed = false) {
     if (this.scene === 'dance') keys = keys.filter(key => key !== 'next' && key !== 'cpuNext');
+    if (width <= 0 || height <= 0 || !keys.length) return;
     const cx = x + width / 2;
     const slots = keys.map(key => key === 'next' || key === 'cpuNext' || key === 'stats' ? 38 : 25);
     const slotTotal = slots.reduce((a, b) => a + b, 0);
@@ -351,7 +333,7 @@ export class Compositor {
     w = round(w);
     h = round(h);
     if (w < 3 || h < 3) return;
-    this.ctx.fillStyle = '#27374b';
+    this.ctx.fillStyle = '#98602a';
     this.ctx.fillRect(x, y, w, h);
     this.ctx.fillStyle = '#000';
     this.ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
@@ -364,11 +346,12 @@ export class Compositor {
     const wellWidth = shared ? SHARED_WELL_W : WELL_W;
     const railWidth = this.railWidth;
     const fieldWidth = w - railWidth - 2 * pad - gap;
-    const fieldHeight = h - this.keyHeight - 2 * pad - gap;
+    const fieldTop = this.pauseBottom + gap;
+    const fieldHeight = h - this.keyHeight - fieldTop - pad - gap;
     const k = Math.min(fieldWidth / wellWidth, fieldHeight / WELL_H);
     if (!(k > 0)) return;
     const height = WELL_H * k;
-    const top = pad + round((fieldHeight - height) * .58);
+    const top = fieldTop + round((fieldHeight - height) * .42);
     const deckTop = round(top + height) + gap;
     if (deckTop !== this.deckTop) {
       this.deckTop = deckTop;
@@ -380,7 +363,7 @@ export class Compositor {
     else this.computerWell(x, top, k);
 
     const railLeft = pad + fieldWidth + gap;
-    const railTop = Math.max(top, this.pauseBottom + gap);
+    const railTop = fieldTop;
     const railHeight = deckTop - gap - this.dropHeight - gap - railTop;
     if (railHeight <= 0) return;
     this.hudPanel(railLeft, railTop, railWidth, railHeight);
@@ -396,7 +379,7 @@ export class Compositor {
       this.metric(keys[i], center, statsTop, inner, previewScale, 22 * previewScale);
       statsTop += 38 * previewScale + 5;
     }
-    const stats = ['score', 'lines', 'level', 'best'];
+    const stats = ['score', 'lines', 'level'];
     let statsHeight = railHeight - insets * 2 - previewHeight;
     if (this.mode === 'vs' && statsHeight > 110) {
       const cpuScale = Math.min(inner / WELL_W, statsHeight * .50 / WELL_H);
@@ -414,8 +397,10 @@ export class Compositor {
 
   landscapeGame(w, h) {
     const pad = Math.min(9, Math.max(3, h * .012));
-    const k = Math.min((h - 2 * pad) / WELL_H, (w - 2 * (58 + pad)) / WELL_W);
-    const fieldW = WELL_W * k, left = (w - fieldW) / 2;
+    const rightEdge = Math.min(w - 58 - pad, this.badgeLeft - pad);
+    const k = Math.min((h - 2 * pad) / WELL_H, (rightEdge - 58 - pad) / WELL_W);
+    if (k <= 0) return;
+    const fieldW = WELL_W * k, left = Math.min((w - fieldW) / 2, rightEdge - fieldW);
     this.well(left, (h - WELL_H * k) / 2, k);
 
     // Keep each rail close to the field and in the upper part of the
@@ -423,20 +408,15 @@ export class Compositor {
     const gap = Math.min(38, Math.max(10, left * .09));
     const side = Math.max(20, Math.min(180, left - gap - pad));
     const rightX = left + fieldW + gap;
-    const clearRight = w - (this.scene === 'dance' ? pad : PAUSE_CORNER) - rightX;
-    const rightW = clearRight >= 66 ? Math.min(side, clearRight) : side;
+    const rightW = Math.min(side, w - rightX - pad);
     const y = Math.min(38, Math.max(9, h * .05));
-    const rightY = clearRight < 66 ? Math.max(PAUSE_CORNER + 2, y) : y;
+    const rightY = Math.max(this.pauseBottom + 8, y);
     const bottom = Math.min(h - 112, h * .68);
-    // On narrower screens the right rail can share the drop glyph's
-    // horizontal position. End the rail above that glyph's upper edge.
-    const nearDrop = rightX + rightW > w * .875 - 18;
-    const rightBottom = nearDrop && this.scene !== 'dance' ? Math.min(bottom, h * .60 - 18) : bottom;
+    const rightBottom = this.scene === 'dance' ? bottom : Math.min(bottom, this.dropTop - 6);
     const leftX = left - gap - side;
     const leftHeight = Math.max(48, bottom - y);
-    const rightHeight = Math.max(48, rightBottom - rightY);
     this.sideHUD(leftX, y, side, leftHeight, ['score', 'lines', 'level'], true);
-    this.sideHUD(rightX, rightY, rightW, rightHeight, ['next', 'high', 'stats'], true);
+    this.sideHUD(rightX, rightY, rightW, rightBottom - rightY, ['next', 'stats'], true);
   }
 
   wellFrame(x, y, width, height, scale) {
@@ -473,7 +453,7 @@ export class Compositor {
   }
 
   caption(text, x, y, width, size, color = '#bef2ff') {
-    this.ctx.font = `${size}px Cart, monospace`;
+    this.ctx.font = `${size}px "Cart Cyrillic", Cart, monospace`;
     this.ctx.textAlign = 'center';
     this.ctx.textBaseline = 'top';
     this.ctx.fillStyle = color;
@@ -483,41 +463,35 @@ export class Compositor {
   landscapeComputerGame(w, h) {
     const shared = this.mode === 'with';
     const pad = 6;
-    const headerWidth = Math.min(w - PAUSE_CORNER - 2 * pad, 440);
-    const headerX = (w - headerWidth) / 2;
-    const unit = Math.min(1.6, headerWidth / 230);
-    const headerBottom = Math.max(41, 37 * unit + 2);
-    const pair = !shared;
-    const playTop = headerBottom + (pair ? 16 : 7);
-    const playHeight = h - playTop - 2 * pad;
-    const lane = Math.min(w * .28, 202) + pad;
-    const fieldWidth = w - 2 * lane;
+    const gap = 12;
+    const side = Math.min(146, Math.max(62, w * .17));
     const playerWell = shared ? SHARED_WELL_W : WELL_W;
-    const fieldGap = pair ? 14 : 0;
-    const scale = Math.min((fieldWidth - fieldGap - 2 * pad) / (playerWell + (pair ? WELL_W : 0)), playHeight / WELL_H);
-    if (scale <= 0 || unit <= 0) return;
-
-    this.hudPanel(headerX, 3, headerWidth, headerBottom - 3);
-    const cell = headerWidth / 4;
-    const center = slot => headerX + cell * (slot + .5);
-    this.metric('next', center(0), 8, cell - 5, unit, 16 * unit);
-    this.metric('score', center(1), 8, cell - 5, unit);
-    this.metric(shared ? 'cpuNext' : 'lines', center(2), 8, cell - 5, unit, 16 * unit);
-    this.metric('best', center(3), 8, cell - 5, unit);
-
+    const fieldGap = shared ? 0 : 12;
+    const wells = playerWell + (shared ? 0 : WELL_W);
+    const headroom = shared ? 0 : 14;
+    const lane = pad + side + gap;
+    const rightEdge = Math.min(w - lane, this.badgeLeft - pad);
+    const scale = Math.min((rightEdge - lane - fieldGap) / wells,
+      (h - 2 * pad - headroom) / WELL_H);
+    if (scale <= 0) return;
+    const groupWidth = wells * scale + fieldGap;
+    const left = Math.min((w - groupWidth) / 2, rightEdge - groupWidth);
+    const top = (h - WELL_H * scale + headroom) / 2;
     const playerWidth = playerWell * scale;
-    const playerX = lane + (fieldWidth - (pair ? playerWidth * 2 + fieldGap : playerWidth)) / 2;
-    this.computerWell(playerX, playTop, scale);
-    if (shared) {
-      const railWidth = lane - 16;
-      this.metric('lines', w - lane + railWidth / 2, Math.max(playTop, PAUSE_CORNER + pad),
-        railWidth, Math.min(unit, railWidth / 46));
-    } else {
-      const cpuX = playerX + playerWidth + fieldGap;
-      this.modeWell(cpuX, playTop, scale, 160, 160, 80, 16);
-      this.caption(this.words.cpu, cpuX + playerWidth / 2, playTop - 14,
-        playerWidth - 4, Math.min(10, 8 * unit));
+    this.computerWell(left, top, scale);
+    if (!shared) {
+      const cpuX = left + playerWidth + fieldGap;
+      this.modeWell(cpuX, top, scale, 160, 160, 80, 16);
+      this.caption(this.words.cpu, cpuX + playerWidth / 2, top - 13, playerWidth - 8, 10);
     }
+
+    const leftTop = Math.max(12, top);
+    const leftBottom = Math.min(h - this.keyHeight - 22, leftTop + 166);
+    this.sideHUD(left - gap - side, leftTop, side, leftBottom - leftTop, ['score', 'lines', 'level'], true);
+    const rightX = left + groupWidth + gap;
+    const rightTop = this.pauseBottom + 10;
+    const rightBottom = Math.min(this.dropTop - 9, rightTop + 122);
+    this.sideHUD(rightX, rightTop, side, rightBottom - rightTop, shared ? ['next', 'cpuNext'] : ['next'], true);
   }
 
   paint() {
