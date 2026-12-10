@@ -20,7 +20,8 @@ in Settings and select the new file. Keep a copy of the archive in Files.
 ## Share a build
 
 From the main menu, open **Settings → Share build**. Send the official
-install link. Choose **Prepare ZIP**, then **Share ZIP** to open the system share menu.
+install link. Choose **Prepare ZIP**, then **Share ZIP** on iPhone or
+**Save ZIP to Downloads** on Android.
 The recipient installs the shell and chooses the ZIP once. Export stays on
 the device and includes game data, with saves and records kept separately.
 
