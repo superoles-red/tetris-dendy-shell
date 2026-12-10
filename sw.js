@@ -1,6 +1,6 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = 'eecc4c80199781e74526';
+const BUILD = '5dbdfbe3fc607ae3f049';
 const FILES = [
   ["app.js", "sha256-B7tUNTbuRxfQNGPiDnsdTSKQMG09k7vIJSNe64m6I2U="],
   ["assets/fonts/cart-cyrillic.ttf", "sha256-It6HVXqOc9XJxKf8ztQgb0iMjaqRik/8k4xam58Sh+c="],
@@ -16,17 +16,17 @@ const FILES = [
   ["controls.js", "sha256-XYKQEWK4ZOd2MqWd3BXDsGxtXSRDucsRXW+yUD1BeBo="],
   ["engine.js", "sha256-SFIinAxNPGVBiMDYXkgdFlRADe0AtRxpIpQV5ThtwM4="],
   ["game-package.js", "sha256-fwbbg4F/IFpoNARDbNDCongMAVKQFuCXRO+e72FCueg="],
-  ["game-zip.mjs", "sha256-0Ns8bavKs24kmtVIrKb0f8qHXYb4luFVfT9Hn+6d1HA="],
-  ["index.html", "sha256-wQtXTW5t3wB70M4GNvuotJDQnxMFIUkcxH0sJML4HUE="],
+  ["game-zip.mjs", "sha256-7rPThK9CTNmFm84nD1g7S8oBkq1XeZfv4vNYYC/bFGE="],
+  ["index.html", "sha256-RxDqhUxnM6WTREAwkatk9CijKTajdUPXWV7xjL4giPk="],
   ["install.css", "sha256-DiCI1WaVGT0i5MpGwbGMilupVoIbC13TTs5HOnFNO28="],
   ["install.js", "sha256-Qahpe9nE25pyk3WckRPt/kCwEv7CKlBDsmbyIuRFBTQ="],
   ["locale.js", "sha256-HFYY79hsd7wfJvsM6J4xgzV7fIl/wm75i4wAu6ziZao="],
   ["manifest.webmanifest", "sha256-wL/KqtE0YpZPSoBQoAEImp+yebFNIUlN+0He7YoX/aA="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
   ["saved-run.js", "sha256-tst1iw17LOmAuhKQ3lhtKGEC7n4upmP9Ba+vGw0/YxM="],
-  ["share-build.css", "sha256-PF2HljxPeejjyzBTHWtPrhSOQO5HdKMWS4REndeW2JI="],
-  ["share-build.mjs", "sha256-B67yYPEEYIxV5KXmMafYq4fJb63jJRnVGbGlhEITEhU="],
-  ["style.css", "sha256-c2EFAboqjIDurGSMbPuNzs2ACGpX3/m2vYfMqc0Lyj8="],
+  ["share-build.css", "sha256-NAeftxyx8/09s0V+S1Y0hV8dTxN0qlAx6EjXzTJ9KVs="],
+  ["share-build.mjs", "sha256-mTFHE4fi2JGS5fgbp8GXRbn9WHhnorlS4KlXFP5klP8="],
+  ["style.css", "sha256-r5zqv4MFhApuXCnt2/E4WHqh3/JqcOiAFKhPagukwMM="],
   ["title-screen.js", "sha256-ty/eSUpDIbZ2071VuYOk3vEQHcqns6JeMOuG6w/giNQ="],
   ["vendor/jsnes.js", "sha256-uIpOhApFnEU+rBKvQIrwLSzTCYdZfLlWyfLQ5pRXMPs="],
   ["viewport.js", "sha256-WbUSmMQWKacnoOhK9aqRfJ7L9GV99teYxVt1SoHpRow="]
