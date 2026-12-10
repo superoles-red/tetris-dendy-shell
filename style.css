@@ -154,7 +154,7 @@ h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-
 }
 #package-offline { color: #a6c5d5; }
 #maintenance {
-  width: min(100%, 385px); display: grid;
+  width: min(100%, 385px); display: grid; position: relative;
   margin-top: clamp(20px, 4dvh, 34px);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: 44px 44px; gap: 6px 8px;
@@ -167,8 +167,15 @@ h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-
 #maintenance > button:is(:hover, :focus-visible, :active) { color: #fff; border-color: #69aacf; }
 #maintenance:has(#replace-package[hidden]) > #check-update { grid-column: 1 / -1; justify-self: center; }
 #update-status {
-  grid-column: 1 / -1; grid-row: 3; justify-self: center;
-  margin: 0; padding-top: 2px; overflow: auto;
+  position: absolute; inset-block-start: calc(100% + 6px); inset-inline: 0;
+  margin: 0 auto;
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #update-status {
+    inset-block: auto calc(100% + 3px);
+    inset-inline: calc(50% - min(260px, 47vw));
+    max-width: none;
+  }
 }
 @media (max-height: 480px) {
   .panel { padding: 8px 16px; gap: 5px; }
