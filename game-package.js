@@ -1,3 +1,6 @@
+import { updateZipCrc, writeGameZip } from './game-zip.mjs';
+
+// Release 1.0. Keep this reader for archives without a version label.
 const ROMS = {
   'game.nes': '53970a2b25819f9514bb7f32a7b568a3f4bdbd8754da9e7b9142020f1ab8ea62',
   'game-ru.nes': '33f04ac3953e7d6d3dd88083cd6f90ffddc805683d20fa8407d8c2d835b11d46'
@@ -12,16 +15,7 @@ const assets = new Map([
 const entries = new Map([...Object.keys(ROMS).map(name => [name, { limit: 49168 }]), ...assets]);
 const decoder = new TextDecoder();
 const maxZipSize = 8 * 1024 * 1024;
-const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
-  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
-  return value;
-});
-
-function crc32(data) {
-  let sum = 0xffffffff;
-  for (const byte of data) sum = (sum >>> 8) ^ crcTable[(sum ^ byte) & 255];
-  return (sum ^ 0xffffffff) >>> 0;
-}
+const crc32 = data => (updateZipCrc(0xffffffff, data) ^ 0xffffffff) >>> 0;
 
 export class PackageFormatError extends Error {}
 
@@ -145,6 +139,16 @@ export function loadPackage() {
 
 export function savePackage(parts) {
   return usePackageStore('readwrite', store => store.put(parts, 'active'));
+}
+
+export async function exportGameZip(options) {
+  const parts = await loadPackage();
+  if (!parts) return null;
+  const files = [...entries.keys()].map(path => {
+    const data = parts[path];
+    return { path, size: data.byteLength ?? data.size, parts: () => [data] };
+  });
+  return writeGameZip('Tetris Dendy - 1.0.zip', files, options);
 }
 
 export async function mountPackage(parts) {

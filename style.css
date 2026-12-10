@@ -257,3 +257,6 @@ h1 { color: var(--gold); font: inherit; font-size: 20px; margin: 0 0 12px; text-
 #record-confirm-name { width: 100%; color: var(--ice); text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
 #overlay[data-menu="records"] .panel { width: min(100%, 510px); }
 #records-menu { width: 100%; }
+
+#share-build-action { font: 700 clamp(.8rem, 2.5vw, 1rem)/1.2 system-ui, sans-serif; }
+.share-build { --share-build-background: #16121d; --share-build-accent: #ffc260; }

@@ -1,8 +1,8 @@
 // Run python3 tools/refresh-offline.py after modifying the game.
 // BEGIN GENERATED OFFLINE BUNDLE
-const BUILD = '9ba010db777237aed367';
+const BUILD = 'eecc4c80199781e74526';
 const FILES = [
-  ["app.js", "sha256-eyvBvMDrgD84Ck/PaSQdKV7RpeoMnqtikJQl5I0mG9E="],
+  ["app.js", "sha256-B7tUNTbuRxfQNGPiDnsdTSKQMG09k7vIJSNe64m6I2U="],
   ["assets/fonts/cart-cyrillic.ttf", "sha256-It6HVXqOc9XJxKf8ztQgb0iMjaqRik/8k4xam58Sh+c="],
   ["assets/icons/apple-touch.png", "sha256-bg4lntYiQDgetMxcYVFjfQ92e6WaxhEasSUinCI74xI="],
   ["assets/icons/icon-192.png", "sha256-4LK/4fighYGXQ8A3rZhMaPPpRA4FZZlDoQ8k5JiRx8o="],
@@ -15,15 +15,18 @@ const FILES = [
   ["controls.css", "sha256-xkpBll23knL3EdD85/PnRwy8GffHWTu5aHwDs/MFR8Q="],
   ["controls.js", "sha256-XYKQEWK4ZOd2MqWd3BXDsGxtXSRDucsRXW+yUD1BeBo="],
   ["engine.js", "sha256-SFIinAxNPGVBiMDYXkgdFlRADe0AtRxpIpQV5ThtwM4="],
-  ["game-package.js", "sha256-aNjUIVn78qlp14mp0l1D0gioeSUYe1UE2LD2VgvaFK0="],
-  ["index.html", "sha256-+wky6/BbvNhHPv3r85LPu1eDOfQcPr6ahJTKpNWeeWY="],
+  ["game-package.js", "sha256-fwbbg4F/IFpoNARDbNDCongMAVKQFuCXRO+e72FCueg="],
+  ["game-zip.mjs", "sha256-0Ns8bavKs24kmtVIrKb0f8qHXYb4luFVfT9Hn+6d1HA="],
+  ["index.html", "sha256-wQtXTW5t3wB70M4GNvuotJDQnxMFIUkcxH0sJML4HUE="],
   ["install.css", "sha256-DiCI1WaVGT0i5MpGwbGMilupVoIbC13TTs5HOnFNO28="],
   ["install.js", "sha256-Qahpe9nE25pyk3WckRPt/kCwEv7CKlBDsmbyIuRFBTQ="],
   ["locale.js", "sha256-HFYY79hsd7wfJvsM6J4xgzV7fIl/wm75i4wAu6ziZao="],
   ["manifest.webmanifest", "sha256-wL/KqtE0YpZPSoBQoAEImp+yebFNIUlN+0He7YoX/aA="],
   ["rankings.js", "sha256-mZ3m6fVSju8x66gmxhd6ak9gi84hWBwGQb6ZFhvniVg="],
   ["saved-run.js", "sha256-tst1iw17LOmAuhKQ3lhtKGEC7n4upmP9Ba+vGw0/YxM="],
-  ["style.css", "sha256-49QbK8dJto4hXzT5xFS3ta9ICXnS+wL71vP0HpJxLII="],
+  ["share-build.css", "sha256-PF2HljxPeejjyzBTHWtPrhSOQO5HdKMWS4REndeW2JI="],
+  ["share-build.mjs", "sha256-B67yYPEEYIxV5KXmMafYq4fJb63jJRnVGbGlhEITEhU="],
+  ["style.css", "sha256-c2EFAboqjIDurGSMbPuNzs2ACGpX3/m2vYfMqc0Lyj8="],
   ["title-screen.js", "sha256-ty/eSUpDIbZ2071VuYOk3vEQHcqns6JeMOuG6w/giNQ="],
   ["vendor/jsnes.js", "sha256-uIpOhApFnEU+rBKvQIrwLSzTCYdZfLlWyfLQ5pRXMPs="],
   ["viewport.js", "sha256-WbUSmMQWKacnoOhK9aqRfJ7L9GV99teYxVt1SoHpRow="]

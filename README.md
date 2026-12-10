@@ -17,6 +17,19 @@ menu. The game package, records and saved run use storage separate from the
 frontend cache. To update an archive saved elsewhere, choose **Replace game ZIP**
 in Settings and select the new file. Keep a copy of the archive in Files.
 
+## Share a build
+
+From the main menu, open **Settings → Share build**. Copy or share the official
+install link, then save or share the ZIP generated from the installed files.
+The recipient installs the shell and chooses the ZIP once. Export stays on
+the device and includes game data, with saves and records kept separately.
+
+**1.0 compatibility:** the cartridge checksums and layout below are the
+baseline. Before a shell release, import the original 1.0 ZIP into a fresh
+installation and verify an installation that already has 1.0 still opens
+after updating. Check that an exported ZIP can be imported into a second
+installation and played offline.
+
 ## Package layout
 
 The ZIP format supports stored or deflated files. The files below must be at

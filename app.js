@@ -8,7 +8,8 @@ import { bindInstall } from './install.js';
 import { translations, preferredLanguage } from './locale.js';
 import { bindPhoneInsets } from './viewport.js';
 import { openSavedRun, saveOnExit } from './saved-run.js';
-import { loadPackage, mountPackage, PackageFormatError, readPackage, savePackage } from './game-package.js';
+import { openShareBuild } from './share-build.mjs';
+import { exportGameZip, loadPackage, mountPackage, PackageFormatError, readPackage, savePackage } from './game-package.js';
 import { bindTitleCanvas, titleBorder } from './title-screen.js';
 import { addRecord, bestForMode, editingRecord, limitRecordName, loadRecords, readPlayerLevel,
   readPlayerResult, readRankedResult, recordName, seedRanking } from './rankings.js';
@@ -148,6 +149,8 @@ function renderPackageMenu() {
   byId('load-package').disabled = packageBusy;
   byId('load-package').textContent = text.add;
   byId('maintenance').hidden = !frontSettings;
+  byId('share-build-action').hidden = !frontSettings;
+  byId('share-build-action').textContent = settings.language === 'ru' ? 'Поделиться сборкой' : 'Share build';
   byId('replace-package').hidden = !frontSettings || !loaded;
   byId('replace-package').disabled = packageBusy;
   byId('replace-package').textContent = text.replace;
@@ -777,6 +780,10 @@ addChoice('settings', 'track', musicTracks, () => settings.track, n => { setting
 addLanguageSwitch('settings');
 localize();
 
+byId('share-build-action').onclick = () => openShareBuild({
+  game: 'Tetris Dendy', url: 'https://superoles-red.github.io/tetris-dendy-shell/',
+  language: settings.language, exportZip: exportGameZip,
+});
 byId('load-package').onclick = byId('replace-package').onclick = () => packageFile.click();
 byId('check-update').onclick = async () => {
   updateStatus = 'checking';
